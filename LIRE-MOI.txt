@@ -1,0 +1,21 @@
+﻿GANDALFABET — LA MAGIE DES MOTS
+Traitement de texte scolaire autonome pour Windows 10 et 11 (x64).
+
+INSTALLATION
+Ouvrez Gandalfabet-0.39.1-Setup.exe puis Gandalfabet dans le menu Démarrer.
+Les préférences et la récupération sont conservées dans %LOCALAPPDATA%\Gandalfabet.
+
+VERSION PORTABLE
+Extrayez le ZIP complet dans un dossier accessible en écriture et ouvrez
+Gandalfabet.exe. Les préférences et brouillons sont dans le sous-dossier data.
+Gardez le dossier portable avec ses fichiers et sous-dossiers.
+
+DOCUMENTS
+Ouvrez vos anciens fichiers .ecr et .odt avec le bouton Ouvrir. Vos nouveaux
+documents s’enregistrent en ODT. Vous pouvez exporter en PDF et DOCX.
+Pour retrouver un document, ouvrez le fichier à l’emplacement où vous l’aviez
+enregistré. Le classeur Organisator reste utilisable comme dossier facultatif.
+
+RESSOURCES
+Les ressources INSEI sont réservées à un usage non commercial. Consultez
+LICENCES.txt et les notices des banques pour les crédits et les conditions.

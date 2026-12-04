@@ -1,0 +1,7 @@
+Sous-ensemble dérivé de Lexique 3.83 : mots en -ent/-ents attestés avec finale nasale dans les catégories NOM, ADJ, ADV, PRE. La valeur true signale une autre prononciation attestée : le contexte est alors requis.
+Auteurs : Boris New, Christophe Pallier et contributeurs.
+Source : https://www.lexique.org/databases/Lexique383/Lexique383.tsv
+Description et licence : https://openlexicon.fr/datasets-info/Lexique383/README-Lexique.html
+Licence CC BY-SA 4.0 : https://creativecommons.org/licenses/by-sa/4.0/
+Transformation : filtrage des colonnes ortho, phon, cgram et détection des homographes ; aucune redistribution du lexique intégral nécessaire à l’exécution.
+Cette petite table ne constitue pas un analyseur grammatical et ne résout pas les liaisons ni toutes les ambiguïtés.

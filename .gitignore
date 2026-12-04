@@ -1,0 +1,10 @@
+/target/
+/dist/
+/.package/
+/test-output/
+__pycache__/
+/resources/
+/assets/library/*
+/runtime/
+/licenses/inventory.json
+*.py[cod]

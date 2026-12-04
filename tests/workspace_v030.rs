@@ -1,0 +1,14 @@
+use gandalfabet::{math_tables::{Model,Proportion,ColumnLink},core,verification};
+use wordcraft_engine::{Session,Selection};
+#[test]
+fn subtract_colours_and_unequal_columns_keep_values_and_roundtrip(){
+ verification::init_fonts();let mut p=Proportion::default();p.values[0]=vec!["24".into(),"8".into(),"".into(),"".into()];p.links.push(ColumnLink::Difference{first:0,second:1,to:2});p.link_colors.push([144,44,176]);p.row_operation="÷ 4".into();p.row_color=Some([0,130,90]);
+ let before=p.values.clone();let widths=p.column_widths();assert!(p.resize_boundary(0,widths[0]+22.));assert!((p.column_widths().iter().sum::<f32>()-p.data_width()).abs()<0.01);assert_eq!(p.values,before);assert!(!p.resize_boundary(99,40.));
+ let model=Model::Proportion(p.clone());model.validate().unwrap();let mut s=Session::new(core::new_document(&Default::default()).unwrap());s.sel=Selection::caret(core::writing_position(&s.doc));gandalfabet::math_tables::apply(&mut s,&model).unwrap();let bytes=gandalfabet::odt_project::encode(&s.doc).unwrap();let reopened=gandalfabet::odt_project::open("cours.odt",&bytes).unwrap();assert_eq!(reopened,s.doc);let (_,Model::Proportion(restored))=gandalfabet::math_tables::selected(&s).unwrap()else{panic!()};assert_eq!(restored.values,before);assert!(matches!(restored.links[0],ColumnLink::Difference{..}));assert_eq!(restored.link_colors,p.link_colors);assert_eq!(restored.row_color,p.row_color);
+ let mut colors=Vec::new();s.doc.objects_in_reading_order(&mut|o|{if let wordcraft_doc::InlineObject::Graphic{graphic,..}=o{for item in &graphic.items{if let wordcraft_doc::graphic::GraphicItem::Path{stroke:Some(c),..}=item{colors.push(*c);}}}});assert!(colors.contains(&wordcraft_doc::props::Rgb(144,44,176)));assert!(colors.contains(&wordcraft_doc::props::Rgb(0,130,90)));
+ s.undo();assert!(!s.doc.plain_text(wordcraft_doc::StoryRef::Body).contains("24"));
+}
+#[test]
+fn legacy_proportion_defaults_to_equal_columns_and_blue(){let mut json=serde_json::to_value(Proportion::default()).unwrap();for key in ["column_weights","link_colors","row_color"]{json.as_object_mut().unwrap().remove(key);}let p:Proportion=serde_json::from_value(json).unwrap();assert_eq!(p.column_widths(),vec![112.5;4]);assert_eq!(p.link_color(0),[40,99,206]);}
+#[test]
+fn first_hat_is_centered_over_the_group_and_keeps_editable_values(){let mut script=gandalfabet::scratch::Script::default();script.pieces.push(gandalfabet::scratch::Piece::new(8));let layout=script.layout();let hat=&gandalfabet::scratch::catalogue()[0];let min=layout.iter().skip(1).map(|p|p[0]).fold(f32::INFINITY,f32::min);let max=layout.iter().zip(&script.pieces).skip(1).map(|(p,b)|p[0]+gandalfabet::scratch::catalogue()[b.template].width).fold(0f32,f32::max);assert!((layout[0][0]+hat.width/2.-(min+max)/2.).abs()<0.1);assert!(script.svg().unwrap().0.contains("10"));}

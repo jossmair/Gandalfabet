@@ -1,0 +1,7 @@
+use gandalfabet::{core,verification,scratch,math_tables::{self,Conversion,Model},storage,odt_project,exporters};
+use wordcraft_engine::{Session,Selection};
+fn session()->Session{let mut s=Session::new(core::new_document(&core::School{subject:core::BLANK.into(),show_banner:false,..Default::default()}).unwrap());s.sel=Selection::caret(core::writing_position(&s.doc));s}
+fn save(s:&Session,name:&str)->Result<(),String>{let p=std::path::Path::new("test-output/workshop-v0220");std::fs::create_dir_all(p).map_err(|e|e.to_string())?;for(ext,data)in[("ecr",storage::encode(&s.doc)?),("odt",odt_project::encode(&s.doc)?),("pdf",exporters::bytes("cours.pdf",&s.doc)?)]{std::fs::write(p.join(format!("{name}.{ext}")),data).map_err(|e|e.to_string())?;}Ok(())}
+fn main()->Result<(),String>{verification::init_fonts();let mut s=session();s.run("insert.chart",&serde_json::json!({"type":"line","title":"Température","data":{"categories":["Lundi","Mardi","Mercredi"],"series":[{"name":"Mesures","values":[12.,18.,15.]}]}})).map_err(|e|e.to_string())?;save(&s,"courbe")?;
+let mut s=session();let mut c=Conversion::preset("Longueur");c.remove_unit(5)?;c.add_next_unit()?;math_tables::apply(&mut s,&Model::Conversion(c))?;save(&s,"conversion")?;
+let mut s=session();s.run("insert.table",&serde_json::json!({"rows":2,"cols":2})).map_err(|e|e.to_string())?;s.run("text.insert",&serde_json::json!({"text":"Tableau conservé"})).map_err(|e|e.to_string())?;scratch::apply(&mut s,&Default::default())?;scratch::move_on_page(&mut s,200.,260.,0)?;save(&s,"scratch-deplace")?;Ok(())}

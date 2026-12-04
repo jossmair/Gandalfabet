@@ -1,0 +1,6 @@
+use gandalfabet::{core,verification,arithmetic::{self,Calculation},text_box,odt_project,exporters};
+use wordcraft_engine::{Session,Selection};
+fn main()->Result<(),String>{verification::init_fonts();let out=std::path::Path::new("test-output/workspace-v0330");std::fs::create_dir_all(out).map_err(|e|e.to_string())?;
+ for name in ["decimal","texte","fraction","circulaire"]{let school=core::School{subject:"Mathématiques".into(),..Default::default()};let mut s=Session::new(core::new_document(&school)?);s.sel=Selection::caret(core::writing_position(&s.doc));if name=="decimal"{arithmetic::apply(&mut s,&Calculation{a:"3,44".into(),b:"2,5".into(),dys:true,..Default::default()})?;}else if name=="fraction"{core::insert_equation_with_font(&mut s,"(3)/(4)","Arial")?;}else if name=="circulaire"{gandalfabet::charts::apply(&mut s,&gandalfabet::charts::Model{labels:"A;B".into(),values:"1;3".into(),line:false,options:gandalfabet::charts::Options{kind:3,..Default::default()}})?;}else{text_box::insert(&mut s)?;s.run("text.insert",&serde_json::json!({"text":"Ma légende\nUn bloc de texte modifiable."})).map_err(|e|e.to_string())?;}
+ for ext in ["odt","pdf"]{let data=if ext=="odt"{odt_project::encode(&s.doc)?}else{exporters::bytes("cours.pdf",&s.doc)?};std::fs::write(out.join(format!("{name}.{ext}")),data).map_err(|e|e.to_string())?;}}
+ Ok(())}

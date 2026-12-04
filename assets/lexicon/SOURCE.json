@@ -1,0 +1,16 @@
+{
+  "words": 1787269,
+  "bytes_uncompressed": 26745222,
+  "sha256_words": "35657aec1d27b41cc73cb8a5e3556564e47c52f2896af53b14dfa3118a6154f7",
+  "source": {
+    "source": "https://kaikki.org/frwiktionary/Fran%C3%A7ais/kaikki.org-dictionary-Fran%C3%A7ais.jsonl.gz",
+    "source_page": "https://kaikki.org/frwiktionary/Fran%C3%A7ais/index.html",
+    "license": "CC-BY-SA 4.0 and GFDL",
+    "source_sha256": "3febb1cf8d1cb77a41919986ed7da7db98f3f074a2cd08547810465b59047a4d",
+    "entries": 2112002,
+    "senses": 2657162,
+    "build_date": "2026-10-26"
+  },
+  "license": "CC BY-SA 4.0 / GFDL",
+  "ranking": "part-of-speech, not measured frequency"
+}

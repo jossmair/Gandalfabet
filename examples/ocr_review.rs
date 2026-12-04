@@ -1,0 +1,8 @@
+use gandalfabet::{verification,ocr};use wordcraft_engine::{Session,Selection};use wordcraft_doc::{Document,Pos};
+fn main()->Result<(),String>{verification::init_fonts();let dir=std::path::Path::new("test-output/ocr-v0250");std::fs::create_dir_all(dir).map_err(|e|e.to_string())?;
+ let mut d=Document::new();d.last_section.page_w=500.;d.last_section.page_h=220.;d.last_section.margin_left=20.;d.last_section.margin_right=20.;d.last_section.margin_top=20.;d.last_section.margin_bottom=20.;
+ let mut s=Session::new(d);s.sel=Selection::caret(Pos::body(0,0));s.run("format.size",&serde_json::json!({"size":28.})).map_err(|e|e.to_string())?;s.run("text.insert",&serde_json::json!({"text":"Bonjour le collège.\nLes élèves lisent un schéma."})).map_err(|e|e.to_string())?;
+ let layout=s.layout();let bytes=wordcraft_engine::render::render_page(&s.doc,&layout.pages[0],2.,&Default::default()).to_png();std::fs::write(dir.join("source.png"),&bytes).map_err(|e|e.to_string())?;
+ let mut rows=Vec::new();for(crop,name)in[(None,"entier"),(Some([20,35,700,85]),"zone")]{let r=ocr::recognize(&bytes,crop)?;if !r.text.to_lowercase().contains("bonjour"){return Err(format!("Texte attendu absent : {}",r.text));}for line in &r.lines{if !line.rect.iter().all(|v|v.is_finite())||line.rect[0]<0.||line.rect[1]<0.||line.rect[2]>1000.||line.rect[3]>440.{return Err("Cadre hors de l’image originale".into());}}
+ rows.push(serde_json::json!({"mode":name,"texte":r.text,"zones":r.lines.iter().map(|l|serde_json::json!({"texte":l.text,"rect":l.rect})).collect::<Vec<_>>()}));}
+ let report=serde_json::to_vec_pretty(&rows).map_err(|e|e.to_string())?;std::fs::write(dir.join("verification.json"),report).map_err(|e|e.to_string())?;Ok(())}

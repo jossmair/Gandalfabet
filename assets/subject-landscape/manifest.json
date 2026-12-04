@@ -1,0 +1,80 @@
+{
+  "mathematics": {
+    "original": "exec-a1ad3c8a-44ab-42f8-ba68-989a881ba522.png",
+    "sha256": "792ba455cf4facb3d1a3307fc95b731242a389cb09d4fb0e6c38f11748a75bf1",
+    "generator": "OpenAI imagegen",
+    "date": "2026-11-01"
+  },
+  "history": {
+    "original": "exec-9de9d4a6-fbe2-4f2b-b113-9e51b489a34d.png",
+    "sha256": "3be126d858959432c8a45123d71a872b0418ebf66709596dc84229d575a3c058",
+    "generator": "OpenAI imagegen",
+    "date": "2026-11-01"
+  },
+  "french": {
+    "original": "exec-45d5fcd7-6592-4b6a-88ba-ea78b6bed190.png",
+    "sha256": "af4ff4527672d8f3c7ea73553977d185d9e5b9e63d226246e1f51511333c6c0d",
+    "generator": "OpenAI imagegen",
+    "date": "2026-11-01"
+  },
+  "biology": {
+    "original": "exec-4a46de6d-dd01-4703-9120-cf7eea7d489d.png",
+    "sha256": "94924a057edb56acc781e334260b4c56ff163c62e38bc46cedd2d9efd2ed49df",
+    "generator": "OpenAI imagegen",
+    "date": "2026-11-01"
+  },
+  "physics": {
+    "original": "exec-f8d37f33-1eac-4b12-8852-692ad738a802.png",
+    "sha256": "c685084193eb3c013079c8e2e7a7ed05a134046985e15780354c43c3eba4ba76",
+    "generator": "OpenAI imagegen",
+    "date": "2026-11-01"
+  },
+  "emc": {
+    "original": "exec-071af606-038d-49c0-b64b-c68dd7d070ac.png",
+    "sha256": "acdb2b28da4e056b1c1a7d1c2c5c7af4dfcd4c921f99ab5d43ffbc71c47f789c",
+    "generator": "OpenAI imagegen",
+    "date": "2026-11-01"
+  },
+  "english": {
+    "original": "exec-6f8ae499-accf-415e-b8f2-d500c54d0c32.png",
+    "sha256": "8bfab2df3681a1282383f5dd2e7dd81fd7ffbe624bdb1b7869431372954c0b69",
+    "generator": "OpenAI imagegen",
+    "date": "2026-11-01"
+  },
+  "spanish": {
+    "original": "exec-86e5a014-b870-4db9-81ea-12f135889e1c.png",
+    "sha256": "ffe9c761f30522f6e5a67caa1e9d0f37d677412e34e6f81b03d368563c1124bb",
+    "generator": "OpenAI imagegen",
+    "date": "2026-11-01"
+  },
+  "german": {
+    "original": "exec-1fed4ee3-19dc-44ed-b8f3-7685fffcbedc.png",
+    "sha256": "d59b1de7c4afa5fc49c7256ef58ffdb884d748eee893e52f3c288535fa342a92",
+    "generator": "OpenAI imagegen",
+    "date": "2026-11-01"
+  },
+  "technology": {
+    "original": "exec-c8e92db7-9fd0-47d1-9b42-85122437e5a1.png",
+    "sha256": "27235faf575da5806b4c53738a8871b6155ba5034d925fee01248138187369a8",
+    "generator": "OpenAI imagegen",
+    "date": "2026-11-01"
+  },
+  "art": {
+    "original": "exec-0804440a-d5cf-4774-9c47-c75679f9a933.png",
+    "sha256": "1343c02e0c038e9420d2061592d73c3ad8040e7d09c565982d1f882f54887ad3",
+    "generator": "OpenAI imagegen",
+    "date": "2026-11-01"
+  },
+  "music": {
+    "original": "exec-b836a4eb-94ee-403e-9620-95693f3bfeb9.png",
+    "sha256": "3eee9e50d91dabb293419e8f19add7b62858392648195d88e1da71ef2f667a2b",
+    "generator": "OpenAI imagegen",
+    "date": "2026-11-01"
+  },
+  "other": {
+    "original": "exec-5b8acf52-1dad-48b3-8a98-27c9f00fcbc7.png",
+    "sha256": "b2d7007e1215e3aa9dd6793072ff371b47a9028b64298f3bd9747d21d2e35b62",
+    "generator": "OpenAI imagegen",
+    "date": "2026-11-01"
+  }
+}

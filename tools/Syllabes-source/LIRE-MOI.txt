@@ -1,0 +1,20 @@
+SYLLABES — programme autonome d’analyse du texte français
+Licence GNU GPL version 3 ou ultérieure. Aucune garantie.
+Moteur : syllabify-fr 0.10.0, Kevin Labory, d’après LireCouleur 6 de Marie-Pierre et Luc Brungard.
+Source : https://github.com/kevinlabory/syllabify-fr
+Le programme est utilisable indépendamment : JSON sur l’entrée standard, JSON sur la sortie standard.
+Il reçoit uniquement du texte et des options ; il ne reçoit aucun document Écrinator.
+Écrinator ne lie pas cette bibliothèque GPL. Aucun code de ce moteur n’est incorporé à Wordcraft.
+
+Sources correspondantes complètes dans ce dossier : wrapper, moteur, données, tests et dépendances.
+Modifications du moteur : Cargo.toml réduit aux dépendances utilisées, original conservé en Cargo.toml.upstream ; modules decoder et homographs rendus publics. Règles phonologiques inchangées.
+Le wrapper ajoute un sous-ensemble lexical CC BY-SA 4.0 de Lexique 3.83 pour les terminaisons nasales en -ent, corrige les élisions et sépare les finales muettes de mots outils. Voir syllables/data/LEXIQUE-NOTICE.txt.
+Le wrapper autonome est développé pour Écrinator et fourni sous GPL-3.0-or-later.
+Pour reconstruire sous Windows x64 : installer Rust 1.95 avec les outils C++ MSVC ; ouvrir le sous-dossier syllables et exécuter :
+  cargo build --release --offline --locked
+  cargo test --offline --locked
+Le fichier target/release/ergonatus-syllabes.exe est distribué sous le nom Syllabes.exe.
+La construction hors ligne utilise les dépendances incluses dans vendor. Un système Rust/MSVC opérationnel reste nécessaire pour reconstruire, pas pour utiliser le programme.
+Exemple d’entrée : {"text":"Une école","oral":true,"group_doubles":false}
+Les sorties sont des intervalles UTF-8 de syllabes et phonèmes ; le texte source n’est jamais réécrit.
+Les licences des dépendances se trouvent dans leurs dossiers vendor respectifs.

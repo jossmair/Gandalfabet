@@ -1,0 +1,17 @@
+[package]
+name="syllabify-fr"
+version="0.10.0"
+edition="2021"
+license="GPL-3.0-or-later"
+autobins=false
+autoexamples=false
+autotests=false
+autobenches=false
+[lib]
+path="src/lib.rs"
+[features]
+default=["regex-full"]
+regex-full=["dep:regex"]
+regex-lite=[]
+[dependencies]
+regex={version="1",optional=true}

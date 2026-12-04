@@ -1,0 +1,17 @@
+/target
+*.swp
+.DS_Store
+/tmp
+/wasm/pkg
+.claude/settings.local.json
+__pycache__/
+
+# cargo-fuzz artifacts
+/fuzz/target
+/fuzz/corpus
+/fuzz/artifacts
+/fuzz/coverage
+
+# proptest persisted regressions (local debugging artifact ; replaying
+# a saved seed against a tightened strategy would fail spuriously)
+*.proptest-regressions
