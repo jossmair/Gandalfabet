@@ -1,0 +1,24 @@
+name: Publish owner-approved Gandalfabet 0.39.2 draft
+on:
+  push:
+    branches:
+      - codex/gandalfabet-publish-0392
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: jossmair/Gandalfabet
+    steps:
+      - name: Verify the exact existing draft before owner-approved publication
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api --paginate "repos/$GH_REPO/releases" | jq -s -e 'add | map(select(.tag_name == "v0.39.2")) | if length == 1 then .[0] else error("Release uniqueness check failed") end' > draft.json
+          jq -e '.draft == true and .target_commitish == "d59e19a5649330f88180df24ded9308ffceedac3" and (.assets | length) == 3 and (.assets | any(.name == "Gandalfabet-0.39.2-Setup.exe" and .size == 668105957 and .digest == "sha256:830919cabbeaafd2114fca6d9d2f56496daa78a1c4917a93a9e3cc5e22745f57")) and (.assets | any(.name == "Gandalfabet-0.39.2-portable-windows-x64.zip" and .size == 721739198 and .digest == "sha256:3e411588b576a31b2a06436a65c9fec461818f490ea1ce97a3d82f170bb5554b")) and (.assets | any(.name == "SHA256SUMS-0.39.2.txt" and .size == 207))' draft.json
+          gh release edit v0.39.2 --repo "$GH_REPO" --draft=false --latest
+          gh api "repos/$GH_REPO/releases/tags/v0.39.2" | jq -e '{draft,tag_name,html_url,target_commitish,assets:[.assets[]|{name,size,digest,browser_download_url}]} | select(.draft == false and .tag_name == "v0.39.2" and (.assets|length)==3)'
+          gh api "repos/$GH_REPO/git/ref/tags/v0.39.2" | jq -e '.object.sha == "d59e19a5649330f88180df24ded9308ffceedac3"'
