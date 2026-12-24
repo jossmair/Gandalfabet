@@ -1,0 +1,43 @@
+name: Prepare private draft Gandalfabet 0.39.2 release
+on:
+  push:
+    branches:
+      - codex/gandalfabet-release-0392
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: jossmair/Gandalfabet
+    steps:
+      - name: Confirm exact successful build and download classic assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh run watch 51599663821 --repo "$GH_REPO" --interval 20 --exit-status
+          test "$(gh run view 51599663821 --repo "$GH_REPO" --json headSha --jq .headSha)" = 'd59e19a5649330f88180df24ded9308ffceedac3'
+          mkdir -p "$RUNNER_TEMP/classic"
+          gh run download 51599663821 --repo "$GH_REPO" --name Gandalfabet-0.39.2-classic-candidate --dir "$RUNNER_TEMP/classic"
+          sums="$(find "$RUNNER_TEMP/classic" -type f -name SHA256SUMS-0.39.2.txt -print -quit)"
+          test -f "$sums"
+          cd "$(dirname "$sums")"
+          sha256sum --strict -c SHA256SUMS-0.39.2.txt
+          sha256sum Gandalfabet-0.39.2-Setup.exe Gandalfabet-0.39.2-portable-windows-x64.zip
+          echo "ASSETS_DIR=$PWD" >> "$GITHUB_ENV"
+      - name: Prepare unpublished release draft with checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view v0.39.2 --repo "$GH_REPO" >/dev/null 2>&1; then
+            echo "Release v0.39.2 exists; stopping rather than overwriting."
+            exit 1
+          fi
+          cd "$ASSETS_DIR"
+          gh release create v0.39.2 "Gandalfabet-0.39.2-Setup.exe" "Gandalfabet-0.39.2-portable-windows-x64.zip" "SHA256SUMS-0.39.2.txt" --repo "$GH_REPO" --target d59e19a5649330f88180df24ded9308ffceedac3 --draft --title "Gandalfabet 0.39.2" --notes "Nouvelle icône violette harmonisée avec La Salle des Boss. Installateur Windows 10/11 x64 et version portable. Traitement de texte pédagogique et fonctionnalités DYS locales. Les archives classiques incluent les collections d’images précédemment publiées et leurs notices ; les ressources non commerciales sont réservées à un usage non commercial. Vérifiez les empreintes avec SHA256SUMS-0.39.2.txt."
+          test "$(gh release view v0.39.2 --repo "$GH_REPO" --json assets --jq '.assets | length')" -eq 3
+          test "$(gh release view v0.39.2 --repo "$GH_REPO" --json isDraft --jq .isDraft)" = true
+          gh release view v0.39.2 --repo "$GH_REPO" --json url,isDraft,tagName,assets --jq '{url,isDraft,tagName,assets:[.assets[]|{name,size,url}]}'
