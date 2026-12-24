@@ -9,9 +9,9 @@ et des aides à la lecture et à l’écriture.
 
 ## Téléchargements Windows
 
-- [Installateur Windows x64](https://github.com/jossmair/Gandalfabet/releases/download/v0.39.1/Gandalfabet-0.39.1-Setup.exe)
-- [ZIP portable x64](https://github.com/jossmair/Gandalfabet/releases/download/v0.39.1/Gandalfabet-0.39.1-portable-windows-x64.zip)
-- [Empreintes SHA-256](https://github.com/jossmair/Gandalfabet/releases/download/v0.39.1/SHA256SUMS-0.39.1.txt)
+- [Installateur Windows x64](https://github.com/jossmair/Gandalfabet/releases/download/v0.39.2/Gandalfabet-0.39.2-Setup.exe)
+- [ZIP portable x64](https://github.com/jossmair/Gandalfabet/releases/download/v0.39.2/Gandalfabet-0.39.2-portable-windows-x64.zip)
+- [Empreintes SHA-256](https://github.com/jossmair/Gandalfabet/releases/download/v0.39.2/SHA256SUMS-0.39.2.txt)
 - [Fiche et captures](https://jossmair.github.io/salle-des-boss/logiciels/gandalfabet/)
 
 Pour la version portable, extrayez le ZIP complet et lancez `Gandalfabet.exe`.
