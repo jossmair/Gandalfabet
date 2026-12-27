@@ -65,7 +65,7 @@ impl Default for Calculation {
 pub const DESIGN: &str = "ecrinator-operation-scaffold-v1";
 fn number(text: &str) -> Result<String, String> {
     let s = text.trim().replace('.', ",").replace('-', "−");
-    let digits = s.trim_start_matches('−');
+    let digits = s.strip_prefix('−').unwrap_or(&s);
     if s.chars().count() > 18
         || digits.chars().filter(|c| *c == ',').count() > 1
         || !digits.chars().all(|c| c.is_ascii_digit() || c == ',')
@@ -86,9 +86,31 @@ fn border(width: f32, color: Rgb) -> Border {
 }
 impl Calculation {
     pub fn school(dys:bool)->Self{Self{carries:true,dys,..Default::default()}}
+    /// Split pasted expressions, or switch to the next field on an operator.
+    pub fn split_input(&mut self) -> bool {
+        let input = self.a.trim();
+        let Some((at, sign)) = input.char_indices().skip(1)
+            .find(|(_, ch)| "+-−xX*×/:÷".contains(*ch)) else { return false };
+        let left = input[..at].trim();
+        let right = input[at+sign.len_utf8()..].trim();
+        if number(left).is_err() || number(right).is_err() { return false; }
+        self.operation = match sign {
+            '+' => Operation::Add,
+            '-' | '−' => Operation::Subtract,
+            'x' | 'X' | '*' | '×' => Operation::Multiply,
+            _ => Operation::Divide,
+        };
+        self.b = right.to_owned();
+        self.a = left.to_owned();
+        true
+    }
     pub fn validate(&self) -> Result<(), String> {
         number(&self.a)?;
-        number(&self.b)?;
+        let divisor = number(&self.b)?;
+        if self.operation == Operation::Divide && !divisor.is_empty()
+            && !divisor.bytes().any(|b| matches!(b,b'1'..=b'9')) {
+            return Err("Le diviseur ne peut pas être zéro.".into());
+        }
         if !(3..=18).contains(&self.columns) || !(2..=12).contains(&self.blank_rows) {
             return Err("Choisis 3 à 18 cases et 2 à 12 lignes à remplir.".into());
         }
@@ -401,4 +423,18 @@ mod tests {
             .is_err()
         );
     }
+}
+
+#[test]
+fn keyboard_operations_preserve_decimals_and_reject_zero_divisor() {
+    for (input,op) in [("12,5 + 2",Operation::Add),("12,5-2",Operation::Subtract),
+        ("12,5×2",Operation::Multiply),("12,5 / 2",Operation::Divide)] {
+        let mut c = Calculation { a:input.into(),..Default::default() };
+        assert!(c.split_input());
+        assert_eq!((c.a.as_str(),c.b.as_str(),c.operation),("12,5","2",op));
+        assert!(c.table().is_ok());
+    }
+    let mut c = Calculation { a:"-45 : 0,00".into(),..Default::default() };
+    assert!(c.split_input());
+    assert!(c.validate().is_err());
 }

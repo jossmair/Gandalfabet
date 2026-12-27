@@ -185,35 +185,58 @@ impl App {
             dys::settings(&self.word.session.doc).unwrap_or_else(|| self.prefs.dys.clone());
         let active = dys::active(&self.word.session.doc);
         let mut action = None;
-        egui::Panel::top("dys-quick-ribbon")
-            .frame(
-                egui::Frame::new()
-                    .fill(Color32::from_rgb(247, 250, 255))
-                    .inner_margin(egui::Margin::symmetric(12, 7)),
-            )
+        egui::Panel::left("dys-quick-ribbon")
+            .exact_size(98.)
+            .resizable(false)
+            .frame(egui::Frame::new().fill(Color32::from_rgb(247,248,253))
+                .inner_margin(egui::Margin::symmetric(8, 6)))
             .show(root, |ui| {
+                ui.spacing_mut().item_spacing.y = 4.;
                 ui.horizontal(|ui| {
-                    let scroll_key = egui::Id::new("dys-quick-scroll-position");
-                    let mut offset = ui.ctx().data(|d| d.get_temp::<f32>(scroll_key)).unwrap_or(0.);
-                    let narrow = ui.available_width() < 1230.;
-                    if narrow {
-                        if ui.button("◀").on_hover_text("Voir les aides précédentes").clicked() {
-                            offset = (offset - 300.).max(0.);
+                    ui.spacing_mut().item_spacing.x = 3.;
+                    let options = egui::Image::new(egui::include_image!("../../assets/school-icons/overflow-format.svg"))
+                        .fit_to_exact_size(egui::vec2(28., 24.));
+                    ui.menu_button(options, |ui| {
+                        ui.label(RichText::new("Appliquer à").strong());
+                        if ui.selectable_value(&mut self.dys.whole, true, "Tout le cours").clicked() {
+                            ui.close();
                         }
-                    } else {
-                        offset = 0.;
+                        ui.add_enabled_ui(!self.word.session.sel.is_collapsed(), |ui| {
+                            if ui.selectable_value(&mut self.dys.whole, false, "Ma sélection").clicked() {
+                                ui.close();
+                            }
+                        });
+                        ui.separator();
+                        if ribbon::control(ui, "edu-settings", "Réglages DYS", "Personnaliser mes aides", false).clicked() {
+                            action = Some(12);
+                            ui.close();
+                        }
+                    }).response.on_hover_text("Portée et réglages DYS");
+                    if self.dys.working() {
+                        ui.spinner().on_hover_text("Préparation des aides DYS");
+                    } else if ribbon::control(ui, "close", "", "Masquer les outils DYS", false).clicked() {
+                        self.dys.toolbar = false;
                     }
-                    let reserved = if narrow { 115. } else { 86. };
-                    let width = (ui.available_width() - reserved).max(80.);
-                    let scrolled = egui::ScrollArea::horizontal()
-                        .max_width(width)
-                        .horizontal_scroll_offset(offset)
-                        .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden)
-                        .id_salt("dys-quick-scroll")
-                        .auto_shrink([false, true])
-                        .show(ui, |ui| {
-                        ui.horizontal(|ui| {
-                            ui.spacing_mut().item_spacing.x = 5.;
+                });
+                let quick = ui.add_sized([82.,36.], egui::Button::new(
+                    RichText::new("Calcul posé").size(12.).strong().color(Color32::WHITE))
+                    .fill(Color32::from_rgb(89,53,146)).corner_radius(9.))
+                    .on_hover_text("Poser une addition, une soustraction, une multiplication ou une division");
+                if quick.clicked() { action = Some(14); }
+                let scroll_key = egui::Id::new("dys-quick-scroll-position");
+                let mut offset = ctx.data(|d| d.get_temp::<f32>(scroll_key)).unwrap_or_default();
+                if ui.add_sized([82.,24.],egui::Button::new("▲")).on_hover_text("Aides précédentes").clicked() {
+                    offset = (offset - 290.).max(0.);
+                }
+                let height = (ui.available_height()-29.).max(60.);
+                let scroll = egui::ScrollArea::vertical()
+                    .max_height(height)
+                    .vertical_scroll_offset(offset)
+                    .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden)
+                    .id_salt("dys-quick-scroll")
+                    .auto_shrink([false,false])
+                    .show(ui, |ui| {
+                        ui.set_width(82.);
                             for kind in [0, 1, 2, 3, 13, 4, 5, 6, 7, 8, 9, 10, 11] {
                                 if [1, 4, 8, 11].contains(&kind) {
                                     ui.add_space(4.);
@@ -243,39 +266,12 @@ impl App {
                                     action = Some(kind);
                                 }
                             }
-                        });
                     });
-                    let mut next_offset = scrolled.state.offset.x;
-                    if narrow {
-                        let next = ui.button("▶").on_hover_text("Voir les aides suivantes");
-                        ui.ctx().data_mut(|d| d.insert_temp(egui::Id::new("dys-scroll-next"), next.rect));
-                        if next.clicked() { next_offset += 300.; }
-                    }
-                    ui.ctx().data_mut(|d| d.insert_temp(scroll_key, next_offset));
-                    let options = egui::Image::new(egui::include_image!("../../assets/school-icons/overflow-format.svg"))
-                        .fit_to_exact_size(egui::vec2(28., 24.));
-                    ui.menu_button(options, |ui| {
-                        ui.label(RichText::new("Appliquer à").strong());
-                        if ui.selectable_value(&mut self.dys.whole, true, "Tout le cours").clicked() {
-                            ui.close();
-                        }
-                        ui.add_enabled_ui(!self.word.session.sel.is_collapsed(), |ui| {
-                            if ui.selectable_value(&mut self.dys.whole, false, "Ma sélection").clicked() {
-                                ui.close();
-                            }
-                        });
-                        ui.separator();
-                        if ribbon::control(ui, "edu-settings", "Réglages DYS", "Personnaliser mes aides", false).clicked() {
-                            action = Some(12);
-                            ui.close();
-                        }
-                    }).response.on_hover_text("Portée et réglages DYS");
-                    if self.dys.working() {
-                        ui.spinner().on_hover_text("Préparation des aides DYS");
-                    } else if ribbon::control(ui, "close", "", "Masquer les outils DYS", false).clicked() {
-                        self.dys.toolbar = false;
-                    }
-                });
+                offset = scroll.state.offset.y;
+                let next = ui.add_sized([82.,24.],egui::Button::new("▼")).on_hover_text("Aides suivantes");
+                ctx.data_mut(|d| d.insert_temp(egui::Id::new("dys-scroll-next"), next.rect));
+                if next.clicked() { offset += 290.; }
+                ctx.data_mut(|d| d.insert_temp(scroll_key, offset));
             });
         if let Some(kind) = action {
             match kind {
@@ -288,6 +284,7 @@ impl App {
                     );
                 }
                 12 => self.open_dys(),
+                14 => self.subject_action(30, &ctx),
                 _ => {
                     let mut s = if active {
                         settings

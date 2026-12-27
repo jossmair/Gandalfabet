@@ -2,7 +2,14 @@ use super::*;
 use gandalfabet::blocks;
 impl App {
     pub(super) fn subject_action(&mut self, action: u8, ctx: &egui::Context) {
+        self.browsed_action(action, &self.school.subject.clone(), ctx);
+    }
+    pub(super) fn browsed_action(&mut self, action: u8, subject: &str, _ctx: &egui::Context) {
         match action {
+            54..=56 => {
+                let id = ["lecture", "recit", "conjugaison"][(action-54) as usize];
+                self.dialog = Some(dialogs::Dialog::Worksheet(id.into()));
+            }
             52=>self.command("format.superscript",json!({})),
             53=>self.command("format.subscript",json!({})),
             51=>self.dialog=Some(dialogs::Dialog::Statistics("2 ; 4 ; 4 ; 6".into())),
@@ -68,10 +75,9 @@ impl App {
                         .unwrap_or_default(),
                 ))
             }
-            10 => self.subject_action(29, ctx),
-            29 => {
+            10 | 29 => {
                 self.dialog = Some(dialogs::Dialog::Library {
-                    category: match self.school.subject.as_str() {
+                    category: match subject {
                         "Histoire-géographie" => "Histoire-géographie",
                         "EMC" => "EMC",
                         "SVT" => "SVT",

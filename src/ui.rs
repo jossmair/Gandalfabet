@@ -619,11 +619,21 @@ impl App {
 
                     ui.separator();
 
-                    let organize=ui.add_enabled_ui(self.school.subject!=core::BLANK&&!self.busy,|ui|{
-                        ribbon::control(ui,"folder-save","Enregistrer dans le classeur","Choisir le nom et enregistrer dans le bon dossier du classeur",false)
+                    let blank = self.school.subject == core::BLANK;
+                    let organize = ui.add_enabled_ui(!self.busy, |ui| {
+                        ribbon::control(ui, "folder-save", if blank { "Choisir une matière" } else { "Enregistrer dans le classeur" },
+                            "Choisir le nom du fichier avant de l’enregistrer", false)
                     }).inner;
                     ctx.data_mut(|d|d.insert_temp(egui::Id::new("binder-recording-rect"),organize.rect));
-                    if organize.clicked(){self.begin_binder_recording(&ctx);}
+                    if organize.clicked() {
+                        if blank { self.dialog = Some(dialogs::Dialog::Header(self.school.clone())); }
+                        else { self.begin_binder_recording(&ctx); }
+                    }
+                    if !blank {
+                        let label = if ui.available_width() > 400. { self.school.work_kind().label() } else { "" };
+                        let edit = ribbon::control(ui, "layout", label, "Modifier la matière et le classement", false);
+                        if edit.clicked() { self.dialog = Some(dialogs::Dialog::Header(self.school.clone())); }
+                    }
                     let create=ribbon::control(ui,"edu-folder-add","","Créer un classeur",false);if create.clicked(){self.dialog=Some(dialogs::Dialog::organizer());}
 
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {

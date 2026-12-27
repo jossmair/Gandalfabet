@@ -1,4 +1,17 @@
 use super::*;
+
+// Avoid reading the manifest on every paint. Saving always resolves the path afresh.
+pub(super) fn preview(ctx: &egui::Context, root: &std::path::Path, school: &School) -> Result<PathBuf,String> {
+    let key = egui::Id::new(("binder-preview",root,&school.subject,school.folder_kind()));
+    type Cached = (std::time::Instant, Result<PathBuf,String>);
+    if let Some((at,result)) = ctx.data(|d| d.get_temp::<Cached>(key)) {
+        if at.elapsed().as_secs() < 3 { return result; }
+    }
+    let result = gandalfabet::integrations::preview_destination(root,school);
+    ctx.data_mut(|d| d.insert_temp(key,(std::time::Instant::now(),result.clone())));
+    result
+}
+
 impl App {
     pub(super) fn organizer_dialog(&mut self, ctx: &egui::Context, name: &mut String) -> bool {
         let mut close = false;
@@ -12,8 +25,14 @@ impl App {
                 ui.label(RichText::new("Chaque matière retrouve ses leçons, exercices et évaluations.").size(12.).color(ribbon::MUTED));
                 egui::ScrollArea::vertical().max_height((ctx.content_rect().height()-220.).max(150.)).show(ui,|ui|{
                     if let Some(root)=&self.prefs.space{
-                        egui::Frame::new().fill(Color32::from_rgb(237,248,244)).corner_radius(12.).inner_margin(12.).show(ui,|ui|{ui.label(RichText::new("Ton espace Organisator").strong());ui.label(root.display().to_string());if gandalfabet::integrations::validate_space(root).is_err(){ui.label("Ce dossier n’est plus disponible. Choisis un autre espace, ou crée-le ci-dessous.");}});
-                        if ribbon::control(ui,"save","Enregistrer","Choisir le nom et enregistrer…",false).clicked(){close=true;self.begin_binder_recording(ctx);}
+                        egui::Frame::new().fill(Color32::from_rgb(237,248,244)).corner_radius(12.).inner_margin(12.).show(ui,|ui|{ui.label(RichText::new("Classeur associé").strong());ui.label(root.display().to_string());});
+                        match preview(ctx, root, &self.school) {
+                            Ok(path) => {
+                                ui.label(RichText::new(path.strip_prefix(root).unwrap_or(&path).display().to_string()).strong());
+                                if ribbon::action(ui,"save","Enregistrer","Choisir le nom du fichier",!self.busy).clicked(){close=true;self.begin_binder_recording(ctx);}
+                            }
+                            Err(error) => { ui.colored_label(Color32::from_rgb(150,55,40),error); }
+                        }
                         ui.separator();
                     }
                     egui::Frame::new().fill(Color32::from_rgb(242,247,255)).corner_radius(12.).inner_margin(14.).show(ui,|ui|{
@@ -26,12 +45,11 @@ impl App {
                         ctx.data_mut(|d|{d.insert_temp(egui::Id::new("create-school-space-rect"),r.rect);});create=r.clicked();
                     });
                     ui.add_space(10.);
-                    ui.horizontal(|ui|{
-                        ui.label("Enregistrement manuel · récupération privée automatique");ui.label(RichText::new("Autres dossiers").size(12.).color(ribbon::MUTED));
-                        if ribbon::control(ui,"save","Autre dossier","Enregistrer ailleurs, sans classeur…",false).clicked(){self.prefs.organize=false;self.remember();self.pick(Pick::Save,ctx);close=true;}
-                        if ribbon::control(ui,"folder","Choisir","J’ai déjà un dossier Organisator…",false).clicked(){self.pick(Pick::Space,ctx);close=true;}
-                        ribbon::control(ui,"remark","Info","Le type de travail choisit le dossier proposé. Changer de type ne déplace ni n’enregistre le fichier.",false);
+                    ui.horizontal_wrapped(|ui|{
+                        if ribbon::control(ui,"folder","Classeur existant","Associer un classeur Organisator",false).clicked(){self.pick(Pick::Space,ctx);close=true;}
+                        if ribbon::control(ui,"save","Enregistrer ailleurs","Choisir un dossier libre",false).clicked(){self.prefs.organize=false;self.remember();self.pick(Pick::Save,ctx);close=true;}
                     });
+                    ui.label(RichText::new("Tu choisis le nom du fichier avant l’enregistrement. Le brouillon reste protégé.").size(12.).color(ribbon::MUTED));
                 });
             });
         if create {

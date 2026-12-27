@@ -15,7 +15,7 @@ with zipfile.ZipFile(p) as z:
     n={'a':'http://schemas.microsoft.com/appx/manifest/foundation/windows10'}
     root=ET.fromstring(z.read('AppxManifest.xml'))
     ident=root.find('a:Identity',n)
-    assert ident.attrib=={'Name':'JossTice.Gandalfabet','Publisher':'CN=2728E0D5-AEAA-431C-B6C2-77D70B4C34FB','Version':'0.39.2.0','ProcessorArchitecture':'x64'}
+    assert ident.attrib=={'Name':'JossTice.Gandalfabet','Publisher':'CN=2728E0D5-AEAA-431C-B6C2-77D70B4C34FB','Version':'0.39.3.0','ProcessorArchitecture':'x64'}
     assert root.find('a:Applications/a:Application',n).get('Executable')=='Gandalfabet.exe'
     for name,size in [('Square44x44Logo',44),('Square150x150Logo',150),('StoreLogo',50)]:
         img=Image.open(BytesIO(z.read('Assets/'+name+'.png'))).convert('RGBA')

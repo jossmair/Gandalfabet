@@ -686,12 +686,46 @@ impl App {
                     });
                 });
                 ui.add_space(8.);
+                let browse_id = ui.id().with(("tool-subject", &self.school.subject));
+                let mut subject = ctx.data(|d| d.get_temp::<String>(browse_id))
+                    .unwrap_or_else(|| self.school.subject.clone());
+                let previous = subject.clone();
+                egui::ComboBox::from_id_salt("browse-tools")
+                    .width(ui.available_width()-8.)
+                    .selected_text(&subject)
+                    .show_ui(ui, |ui| {
+                        ui.selectable_value(&mut subject, self.school.subject.clone(), format!("Cours · {}", self.school.subject));
+                        ui.separator();
+                        for &name in core::SUBJECTS {
+                            if name != self.school.subject && name != core::BLANK && name != "Autre matière" {
+                                ui.selectable_value(&mut subject, name.to_owned(), name);
+                            }
+                        }
+                    }).response.on_hover_text("Explorer les outils sans modifier la matière du document");
+                if previous != subject { ctx.data_mut(|d| d.insert_temp(browse_id, subject.clone())); }
+                if subject != self.school.subject && ui.link("Revenir aux outils du cours").clicked() {
+                    subject = self.school.subject.clone();
+                    ctx.data_mut(|d| d.remove::<String>(browse_id));
+                }
                 let section_id=egui::Id::new("subject-section");let mut section=ctx.data(|d|d.get_temp::<usize>(section_id)).unwrap_or(if std::env::var("GANDALFABET_QA_DIALOG").as_deref()==Ok("helpers"){1}else{0});
+                let old_section = section;
                 ui.horizontal(|ui|{for(i,(icon,label))in [("edu-tools","Outils"),("edu-sheets","Fiches"),("edu-cards","Encadrés")].iter().enumerate(){let response=section_tab(ui,icon,label,section==i);if response.clicked(){section=i;}ctx.data_mut(|d|d.insert_temp(egui::Id::new(("subject-section",i)),response.rect));}});ctx.data_mut(|d|{d.insert_temp(section_id,section);d.insert_temp(egui::Id::new("help-sheets-expanded"),false);});
                 ui.separator();
-                let scroll=egui::ScrollArea::vertical().auto_shrink([false,false]).show(ui, |ui| {
-                    if section==0 {
-                    let tools: Vec<(&str, &str, u8)> = match self.school.subject.as_str() {
+                let filter_id = browse_id.with("filter");
+                let mut filter = ctx.data(|d| d.get_temp::<String>(filter_id)).unwrap_or_default();
+                if previous != subject || section != old_section { filter.clear(); }
+                ui.horizontal(|ui| {
+                    ui.add(egui::TextEdit::singleline(&mut filter).hint_text("Rechercher dans la matière").desired_width(ui.available_width()-40.).char_limit(64));
+                    if !filter.is_empty() && control(ui,"close","","Effacer la recherche",false).clicked() { filter.clear(); }
+                });
+                ctx.data_mut(|d| d.insert_temp(filter_id,filter.clone()));
+                let query = search_key(&filter);
+                let searching = !query.is_empty();
+                let mut found = false;
+                let scroll=egui::ScrollArea::vertical().id_salt((&subject,section,searching)).auto_shrink([false,false]).show(ui, |ui| {
+                    if section==0 || searching {
+                    let mut tools: Vec<(&str, &str, u8)> = match subject.as_str() {
+                        "Français" => vec![("book","Lecture",54), ("chapter","Récit",55), ("table","Conjugaison",56), ("quote","Citation",28), ("vocabulary","Vocabulaire",23), ("source","Source",12)],
                         "Mathématiques" => vec![("edu-superscript","Exposant",52),("edu-subscript","Indice",53),
                             ("calculation", "Opération posée", 30),
                             ("table", "Proportionnalité", 31),
@@ -764,6 +798,14 @@ impl App {
                             ("list", "Liste", 24),
                         ],
                     };
+                    for item in [("chapter","Titre",26),("source","Texte normal",27),("list","Liste",24),("table","Tableau",6),("image","Illustrations",10),("symbol","Symboles",3),("note","Note",25),("layout","Mise en page",20)] {
+                        if !tools.iter().any(|t| t.2 == item.2) { tools.push(item); }
+                    }
+                    if searching { tools.retain(|t| search_key(t.1).contains(&query)); }
+                    if !tools.is_empty() {
+                        found = true;
+                        if searching { ui.strong("Outils"); }
+                    }
                     let columns=if ui.available_width()>=300.{3}else{2};
                     let tile_width=((ui.available_width()-6.*(columns-1)as f32)/columns as f32).max(88.);
                     egui::Grid::new("subject-grid")
@@ -771,7 +813,7 @@ impl App {
                         .show(ui, |ui| {
                             for (i, (icon, label, action)) in tools.iter().enumerate() {
                                 if tool_tile(ui, icon, label,tile_width).clicked() {
-                                    self.subject_action(*action, &ctx);
+                                    self.browsed_action(*action, &subject, &ctx);
                                 }
                                 if i % columns == columns-1 {
                                     ui.end_row();
@@ -781,9 +823,14 @@ impl App {
                     ui.add_space(12.);
                     
                     }
-                    if section==1 {
-                            let subject = self.school.subject.clone();
-                            for tool in gandalfabet::college_tools::for_subject(&subject) {
+                    if section==1 || searching {
+                            let mut sheets = gandalfabet::college_tools::for_subject(&subject)
+                                .filter(|t| !searching || search_key(t.title).contains(&query)).peekable();
+                            if sheets.peek().is_some() {
+                                found = true;
+                                if searching { ui.strong("Fiches"); }
+                            } else if !searching { ui.label("Choisis une autre matière pour consulter ses fiches."); }
+                            for tool in sheets {
                                 let available = (ui.available_width() - 90.).max(70.);
                                 let title = ui.painter().layout(tool.title.into(), egui::FontId::proportional(12.5), INK, available);
                                 let height = (title.size().y + 22.).max(48.);
@@ -825,7 +872,8 @@ impl App {
                             }
                         });
                     }
-                    if section==2 {
+                    if section==2 || searching {
+                    if !searching {
                     ui.add_space(10.);
                     ui.label(
                         RichText::new("Encadrés du cours")
@@ -834,7 +882,8 @@ impl App {
                             .color(INK),
                     );
                     ui.add_space(6.);
-                    let titles: &[&str] = match self.school.subject.as_str() {
+                    }
+                    let titles: &[&str] = match subject.as_str() {
                         "Mathématiques" => &[
                             "Définition",
                             "Propriété",
@@ -868,13 +917,19 @@ impl App {
                             "Exercice",
                         ],
                     };
-                    for title in titles {
+                    let mut cards = titles.iter().filter(|t| !searching || search_key(t).contains(&query)).peekable();
+                    if cards.peek().is_some() {
+                        found = true;
+                        if searching { ui.strong("Encadrés"); }
+                    }
+                    for title in cards {
                         if box_card(ui, title).clicked() {
                             let r = blocks::insert(&mut self.word.session, title);
                             self.message(r, "Encadré ajouté");
                         }
                     }
                     }
+                    if searching && !found { ui.label("Aucun résultat dans cette matière. Essaie un autre mot ou change de matière."); }
                     let fixed_banner = self
                         .word
                         .session
@@ -1204,4 +1259,17 @@ pub(super) fn toggle(ui:&mut egui::Ui,icon:&str,label:&str,value:&mut bool)->egu
  r.widget_info(||egui::WidgetInfo::selected(egui::WidgetType::Checkbox,ui.is_enabled(),*value,label));
  if r.clicked(){*value=!*value;}
  r
+}
+
+fn search_key(text: &str) -> String {
+    text.trim().to_lowercase().chars().map(|c| match c {
+        'é'|'è'|'ê'|'ë' => 'e', 'â'|'à' => 'a', 'ç' => 'c', 'î'|'ï' => 'i',
+        'ô' => 'o', 'ù'|'û' => 'u', _ => c
+    }).collect()
+}
+
+#[test]
+fn search_accepts_unaccented_names() {
+    assert_eq!(search_key("  GÉOMÉTRIE "), "geometrie");
+    assert_eq!(search_key("Français"), "francais");
 }

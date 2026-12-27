@@ -105,14 +105,25 @@ pub fn paint(app: &mut WordApp, painter: &egui::Painter, t: &Tokens, layout: &Do
                 let checked=matches!(r.control.kind,ControlKind::CheckBox{checked:true,..});
                 painter.ctx().data_mut(|d|d.insert_temp(egui::Id::new(("ecr-kind-hit",r.control.tag.clone())),(hit,checked)));
                 let hovered=painter.ctx().pointer_hover_pos().is_some_and(|p|hit.contains(p));
-                let fill=if checked {egui::Color32::from_rgb(225,235,255)}else if hovered{egui::Color32::from_rgb(241,245,255)}else{egui::Color32::WHITE};
-                let visual=hit;
-                painter.rect_filled(visual,5.,fill);
-                if checked||hovered {painter.rect_stroke(visual,5.,Stroke::new(1.,t.accent),egui::StrokeKind::Inside);}
-                let center=pos2(hit.left()+9.*scale,hit.center().y);
-                painter.circle_stroke(center,4.5*scale,Stroke::new(1.2,t.accent));
-                if checked{painter.circle_filled(center,2.5*scale,t.accent);}
-                painter.text(pos2(hit.left()+19.*scale,hit.center().y),Align2::LEFT_CENTER,&r.control.title,regular(9.5*scale),t.text);
+                let plum = egui::Color32::from_rgb(89, 53, 146);
+                let ink = egui::Color32::from_rgb(51, 45, 70);
+                let fill = if checked { plum } else if hovered {
+                    egui::Color32::from_rgb(241, 235, 253)
+                } else { egui::Color32::WHITE };
+                let visual = hit.shrink2(vec2(0., 0.45 * scale));
+                let radius = 4. * scale;
+                painter.rect_filled(visual, radius, fill);
+                if !checked {
+                    let edge = if hovered { plum } else { egui::Color32::from_rgb(220, 217, 231) };
+                    painter.rect_stroke(visual, radius, Stroke::new(0.65 * scale, edge), egui::StrokeKind::Inside);
+                }
+                let fg = if checked { egui::Color32::WHITE } else { ink };
+                painter.text(pos2(hit.left()+7.*scale,hit.center().y),Align2::LEFT_CENTER,&r.control.title,regular(9.5*scale),fg);
+                if checked {
+                    let c = hit.right_center() - vec2(10. * scale, 0.);
+                    painter.line(vec![c+vec2(-3.8,0.)*scale,c+vec2(-1.,2.8)*scale,c+vec2(4.,-3.)*scale],
+                        Stroke::new(1.55 * scale, egui::Color32::from_rgb(255,225,145)));
+                }
                 if hovered{painter.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);}
             }
             app.controls.checks.push((hit, r.content_start()));

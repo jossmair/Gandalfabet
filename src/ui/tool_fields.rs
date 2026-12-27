@@ -250,38 +250,44 @@ pub(super) fn page(ui: &mut egui::Ui, margin: &mut f32, line: &mut f32, spacing:
     );
 }
 
-pub(super) fn calculation(ui: &mut egui::Ui, c: &mut gandalfabet::arithmetic::Calculation) {
+pub(super) fn calculation(ui: &mut egui::Ui, c: &mut gandalfabet::arithmetic::Calculation, apply: &mut bool) {
     use gandalfabet::arithmetic::Operation;
-    ui.horizontal_wrapped(|ui|{ui.selectable_value(&mut c.dys,false,"Classique");ui.selectable_value(&mut c.dys,true,"Couleurs DYS");ribbon::toggle(ui,"edu-carry","Afficher les cases de retenues à remplir",&mut c.carries);
-        ui.separator();
-        for op in Operation::ALL {
-            ui.selectable_value(
-                &mut c.operation,
-                op,
-                RichText::new(op.symbol()).size(20.),
-            ).on_hover_text(op.label());
+    ui.columns(4, |cols| {
+        for (col, op) in cols.iter_mut().zip(Operation::ALL) {
+            let button = egui::Button::new(RichText::new(op.symbol()).size(22.).strong())
+                .selected(c.operation == op).corner_radius(9.);
+            if col.add_sized([col.available_width(), 38.],button).on_hover_text(op.label()).clicked() {
+                c.operation = op;
+            }
         }
     });
-    ui.add_space(6.);
+    ui.label(RichText::new("Tape ou colle 125 + 38 dans la première case. Entrée pour poser.").size(12.).color(ribbon::MUTED));
+    let mut enter = false;
     ui.columns(2, |cols| {
-        input(
-            &mut cols[0],
-            if c.operation == Operation::Divide {
-                "Nombre à diviser"
-            } else {
-                "Premier nombre"
-            },
-            &mut c.a,
-        );
-        input(
-            &mut cols[1],
-            if c.operation == Operation::Divide {
-                "Diviseur"
-            } else {
-                "Deuxième nombre"
-            },
-            &mut c.b,
-        );
+        let divide = c.operation == Operation::Divide;
+        let mut next = false;
+        for (i,col) in cols.iter_mut().enumerate() {
+            col.strong(match (divide,i) {
+                (true,0) => "Dividende", (true,_) => "Diviseur",
+                (_,0) => "Premier nombre", _ => "Deuxième nombre",
+            });
+            let value = if i==0 { &mut c.a } else { &mut c.b };
+            let r = col.add(egui::TextEdit::singleline(value)
+                .font(egui::FontId::proportional(21.)).desired_width(col.available_width())
+                .char_limit(64).margin(egui::vec2(9.,8.)));
+            if i==0 && r.changed() { next = c.split_input(); }
+            if i==1 && next { r.request_focus(); }
+            if r.lost_focus() && col.input(|input|input.key_pressed(egui::Key::Enter)) {
+                if i==0 && c.b.is_empty() { next=true; }
+                else { enter = true; }
+            }
+        }
+    });
+    if enter && c.validate().is_ok() { *apply = true; }
+    ui.horizontal_wrapped(|ui| {
+        ui.selectable_value(&mut c.dys,false,"Classique");
+        ui.selectable_value(&mut c.dys,true,"Couleurs DYS");
+        ribbon::toggle(ui,"edu-carry","Retenues",&mut c.carries);
     });
 
     let signature=(c.a.clone(),c.b.clone(),c.operation.symbol().to_string());let key=egui::Id::new("calculation-input-size");

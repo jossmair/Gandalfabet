@@ -26,7 +26,14 @@ pub fn validate_space(root: &Path) -> Result<PathBuf, String> {
     }
     Ok(root)
 }
-pub fn destination(root: &Path, school: &School) -> Result<PathBuf, String> {
+pub fn default_category(subject: &str) -> &str {
+    match subject {
+        "Éducation musicale" => "Musique",
+        "Espagnol" | "Allemand" => "Langues",
+        name => name,
+    }
+}
+pub fn preview_destination(root: &Path, school: &School) -> Result<PathBuf, String> {
     let root = space_root(root)?;
     let manifest = root.join(".organisator/space.json");
     reject_link(&manifest)?;
@@ -39,11 +46,9 @@ pub fn destination(root: &Path, school: &School) -> Result<PathBuf, String> {
         return Err("Choisissez un espace scolaire Organisator version 1.".into());
     }
     let category = match school.subject.as_str() {
-        "Éducation musicale" => "Musique",
-        "Espagnol" | "Allemand" => "Langues",
         "Anglais" if !space.categories.iter().any(|c| c == "Anglais") => "Langues",
         "SVT" | "Physique-chimie" if space.profile == "École primaire" => "Sciences",
-        v => v,
+        v => default_category(v),
     };
     if std::path::Path::new(category).components().count() != 1
         || !matches!(
@@ -58,10 +63,15 @@ pub fn destination(root: &Path, school: &School) -> Result<PathBuf, String> {
             "La matière {category} n’existe pas dans cet espace."
         ));
     }
-    let target = root.join(category).join(school.folder_kind());
+    Ok(root.join(category).join(school.folder_kind()))
+}
+pub fn destination(root: &Path, school: &School) -> Result<PathBuf, String> {
+    let root = space_root(root)?;
+    let target = preview_destination(&root, school)?;
+    let category_dir = target.parent().ok_or("Dossier invalide")?.to_owned();
     // Restore only the school folders explicitly declared by this manifest.
     // Never make a guessed workspace or follow a link outside the chosen one.
-    for child in [root.join(category), target.clone()] {
+    for child in [category_dir, target.clone()] {
         if !child.exists() {
             let parent = child
                 .parent()
@@ -311,6 +321,9 @@ mod tests {
             r#"{"version":1,"profile":"Collège","categories":["Français","Langues"]}"#,
         )
         .unwrap();
+        let preview = preview_destination(&manifest, &School::default()).unwrap();
+        assert!(preview.ends_with("Français/Cours"));
+        assert!(!preview.exists());
         let course = destination(&manifest, &School::default()).unwrap();
         assert!(course.is_dir());
         let mut school = School::default();

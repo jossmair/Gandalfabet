@@ -2464,3 +2464,35 @@ fn graphic_rotation_handle_drags_and_keeps_a_single_frame() {
     app.word.session.undo();
     assert_eq!(app.word.session.doc, before);
 }
+
+#[test]
+fn classification_cards_select_one_kind_and_cancel_preserves_document() {
+    for size in [[1280.,900.], [440.,900.]] {
+        let (mut a, ctx) = app();
+        let before = a.word.session.doc.clone();
+        a.dialog = Some(dialogs::Dialog::Header(a.school.clone()));
+        for _ in 0..4 { frame(&mut a, &ctx, vec![], size); }
+        for kind in [core::WorkKind::Exercises,core::WorkKind::Assessment,core::WorkKind::Lesson] {
+            let rect = ctx.data(|d| d.get_temp::<egui::Rect>(egui::Id::new(("work-picker",kind.label())))).unwrap();
+            assert!(rect.left() >= 0. && rect.right() <= size[0]);
+            click_at(&mut a,&ctx,rect.center(),size);
+            let Some(dialogs::Dialog::Header(draft)) = &a.dialog else { panic!("dialog closed") };
+            assert_eq!(draft.work_kind(),kind);
+            assert_eq!([draft.lesson,draft.exercises,draft.assessment].into_iter().filter(|v|*v).count(),1);
+        }
+        assert_eq!(a.word.session.doc,before);
+    }
+}
+
+#[test]
+fn browsing_subjects_uses_the_right_library_without_reclassifying() {
+    let (mut a,ctx) = app();
+    let before = a.word.session.doc.clone();
+    a.browsed_action(10,"SVT",&ctx);
+    assert!(matches!(&a.dialog,Some(dialogs::Dialog::Library{category,..}) if category=="SVT"));
+    for action in 54..=56 {
+        a.browsed_action(action,"Français",&ctx);
+        assert!(matches!(&a.dialog,Some(dialogs::Dialog::Worksheet(id)) if gandalfabet::college_tools::get(id).is_some()));
+    }
+    assert_eq!(a.word.session.doc,before);
+}

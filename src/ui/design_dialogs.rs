@@ -38,7 +38,7 @@ impl App {
         let mut apply = false;
         let (title, subtitle, icon, action) = match dialog {
             Dialog::Header(_) => (
-                "Le bandeau du cours",
+                "Bandeau et classement",
                 "Les repères de votre page.",
                 "header",
                 "Appliquer",
@@ -56,10 +56,10 @@ impl App {
                 "Insérer",
             ),
             Dialog::Calculation(_) => (
-                "Une opération à compléter",
+                "Poser une opération",
                 "Des cases pour écrire ton raisonnement.",
                 "calculation",
-                "Insérer les cases",
+                "Poser sur la feuille",
             ),
             Dialog::Table { .. } => (
                 "Un tableau",
@@ -120,12 +120,12 @@ impl App {
                     .id_salt("design-dialog-scroll")
                     .max_height((ctx.content_rect().height() - 270.).clamp(100., 480.))
                     .show(ui, |ui| match dialog {
-                        Dialog::Header(s) => header_fields(ui, s),
+                        Dialog::Header(s) => header_fields(ui, s, self.prefs.space.as_deref()),
                         Dialog::Box(style) => box_fields(ui, style),
                         Dialog::Formula { kind, a, b } => {
                             super::tool_fields::formula(ui, kind, a, b,&self.font)
                         }
-                        Dialog::Calculation(c) => super::tool_fields::calculation(ui, c),
+                        Dialog::Calculation(c) => super::tool_fields::calculation(ui, c, &mut apply),
                         Dialog::Table { rows, cols } => super::tool_fields::table(ui, rows, cols),
                         Dialog::Timeline(t) => super::visual_tools::timeline_fields(ui, t),
                         Dialog::Chart { labels, values, line, options } => {
@@ -152,7 +152,7 @@ impl App {
                         ctx.data_mut(|d| {
                             d.insert_temp(egui::Id::new("ecr-design-apply-rect"), r.rect)
                         });
-                        apply = r.clicked();
+                        apply |= r.clicked();
                     });
                 });
             });
@@ -203,7 +203,7 @@ impl App {
         close || response.should_close()
     }
 }
-fn header_fields(ui: &mut egui::Ui, s: &mut School) {
+fn header_fields(ui: &mut egui::Ui, s: &mut School, root: Option<&std::path::Path>) {
     if ui.ctx().content_rect().height() <= 700. { ui.collapsing("Aperçu du bandeau", |ui| banner_preview(ui,s)); } else { banner_preview(ui,s); }
     ui.add_space(4.);
     label(ui, "Matière");
@@ -238,7 +238,9 @@ fn header_fields(ui: &mut egui::Ui, s: &mut School) {
         field(ui, &mut s.subject, "Ma matière");
     }
     ui.add_space(3.);
-    label(ui, "Chapitre :");
+    label(ui, "Classement du cours");
+    work_picker(ui, s, root);
+    label(ui, "Chapitre");
     egui::ComboBox::from_id_salt("chapter-number")
         .width(90.)
         .height(240.)
@@ -260,25 +262,58 @@ fn header_fields(ui: &mut egui::Ui, s: &mut School) {
     checkbox(ui, &mut s.show_date, "Date du cours");
     super::course_date::field(ui,&mut s.date);
     ui.add_space(5.);
-    ui.horizontal_wrapped(|ui| {
-        label(ui, "Type de travail");
-        ui.label(RichText::new(format!("Dossier Organisator : {}", s.folder_kind())).size(11.).color(INK));
-    });
-    let mut kind = s.work_kind();
-    input_frame().show(ui, |ui| {
-        ui.set_min_width(ui.available_width());
-        ui.horizontal_wrapped(|ui| {
-            for option in core::WorkKind::ALL {
-                ui.radio_value(&mut kind, option, option.label());
-            }
-        });
-    });
-    s.set_work_kind(kind);
     checkbox(
         ui,
         &mut s.show_banner,
         "Afficher le bandeau sur la première page",
     );
+}
+fn work_picker(ui: &mut egui::Ui, school: &mut School, root: Option<&std::path::Path>) {
+    let mut kind = school.work_kind();
+    let wide = ui.available_width() >= 360.;
+    let width = if wide { (ui.available_width() - 12.) / 3. } else { ui.available_width() };
+    ui.horizontal_wrapped(|ui| {
+        ui.spacing_mut().item_spacing = egui::vec2(6., 6.);
+        for (option, icon) in core::WorkKind::ALL.into_iter().zip(["book", "list", "edu-sheets"]) {
+            let active = kind == option;
+            let accent = Color32::from_rgb(89, 53, 146);
+            let fill = if active { Color32::from_rgb(242, 236, 255) } else { Color32::WHITE };
+            let border = if active { egui::Stroke::new(1.6, accent) } else { egui::Stroke::new(1., Color32::from_rgb(216, 222, 233)) };
+            let r = ui.add_sized([width, if wide { 64. } else { 40. }],
+                egui::Button::new("").fill(fill).stroke(border).corner_radius(10.));
+            #[cfg(test)]
+            ui.ctx().data_mut(|d| d.insert_temp(egui::Id::new(("work-picker", option.label())), r.rect));
+            r.widget_info(|| egui::WidgetInfo::selected(egui::WidgetType::RadioButton, ui.is_enabled(), active, option.label()));
+            if r.hovered() && !active { ui.painter().rect_filled(r.rect.shrink(1.), 9., Color32::from_rgb(247,245,253)); }
+            let center = r.rect.center();
+            let at = if wide { center - egui::vec2(0., 11.) } else { r.rect.left_center() + egui::vec2(22., 0.) };
+            glyph::paint(ui, icon, egui::Rect::from_center_size(at, egui::vec2(21.,21.)));
+            ui.painter().text(center + egui::vec2(0., if wide { 14. } else { 0. }), egui::Align2::CENTER_CENTER,
+                option.label(), egui::FontId::proportional(13.), if active { accent } else { INK });
+            if active {
+                let c = egui::pos2(r.rect.right()-15., if wide { r.rect.top()+15. } else { center.y });
+                ui.painter().circle_filled(c, 8., accent);
+                ui.painter().line(vec![c+egui::vec2(-4.,0.),c+egui::vec2(-1.,3.),c+egui::vec2(4.,-3.)],egui::Stroke::new(1.8,Color32::WHITE));
+            }
+            glyph::focus(ui, &r);
+            if r.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() { kind = option; }
+        }
+    });
+    school.set_work_kind(kind);
+    ui.horizontal_wrapped(|ui| {
+        let rect = ui.allocate_space(egui::vec2(18.,18.)).1;
+        glyph::paint(ui, "folder", rect);
+        let category = match root {
+            Some(root) => super::organizer_panel::preview(ui.ctx(), root, school)
+                .ok().and_then(|path| path.parent()?.file_name()?.to_str().map(str::to_owned)),
+            None => Some(gandalfabet::integrations::default_category(&school.subject).to_owned()),
+        };
+        if let Some(name) = category {
+            ui.label(RichText::new(format!("{}   ›   {}", name, kind.folder())).size(13.).strong().color(INK));
+        } else {
+            ui.colored_label(Color32::from_rgb(146,72,23),"Dossier indisponible dans ce classeur");
+        }
+    });
 }
 fn banner_preview(ui: &mut egui::Ui, s: &School) {
     if !s.banner_visible() {
