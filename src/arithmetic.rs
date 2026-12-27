@@ -388,7 +388,7 @@ mod tests {
         );
     }
     #[test]
-    fn completely_blank_templates_and_zero_divisor_are_permitted() {
+    fn blank_templates_are_permitted_but_zero_divisors_are_rejected() {
         for operation in Operation::ALL {
             let c = Calculation {
                 operation,
@@ -396,12 +396,19 @@ mod tests {
             };
             assert!(c.table().is_ok());
         }
-        let c = Calculation {
+        let mut c = Calculation {
             operation: Operation::Divide,
             a: "12,5".into(),
-            b: "0".into(),
             ..Default::default()
         };
+        // A template with a blank divisor remains available for pupils.
+        assert!(c.table().is_ok());
+        for zero in ["0", "0,00", "-0", "0.0"] {
+            c.b = zero.into();
+            assert!(matches!(c.table(), Err(ref reason) if reason == "Le diviseur ne peut pas être zéro."));
+        }
+        c.a = "0".into();
+        c.b = "2".into();
         assert!(c.table().is_ok());
     }
     #[test]
