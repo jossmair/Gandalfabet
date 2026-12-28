@@ -78,6 +78,14 @@ use wordcraft_engine::{Selection, Session};
 
 use wordcraft_ui_egui::{Services, WordApp};
 
+fn popup_stroke() -> egui::Stroke {
+    egui::Stroke::new(1., Color32::from_rgb(116, 75, 169))
+}
+
+fn dialog_frame() -> egui::Frame {
+    egui::Frame::new().fill(Color32::WHITE).stroke(popup_stroke())
+}
+
 const INK: Color32 = Color32::from_rgb(30, 49, 73);
 
 const BLUE: Color32 = Color32::from_rgb(55, 113, 249);
@@ -463,6 +471,7 @@ impl App {
             if self.prefs.high_contrast{ s.visuals.weak_text_color=Some(Color32::from_rgb(35,35,35));s.visuals.widgets.noninteractive.fg_stroke.color=Color32::BLACK; }
 
             s.visuals.window_fill = Color32::WHITE;
+            s.visuals.window_stroke = popup_stroke();
 
             s.visuals.panel_fill = Color32::from_rgb(246, 249, 253);
 

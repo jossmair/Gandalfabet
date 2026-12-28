@@ -22,8 +22,7 @@ impl App {
             )
             .backdrop_color(Color32::from_rgba_unmultiplied(20, 40, 70, 12))
             .frame(
-                egui::Frame::new()
-                    .fill(Color32::WHITE)
+                super::dialog_frame()
                     .corner_radius(16.)
                     .inner_margin(18.),
             )
@@ -401,7 +400,7 @@ impl App {
 impl App {
     pub(super) fn statistics_workshop(&mut self, ctx: &egui::Context, series: &mut String) -> bool {
         let mut close = false;
-        let modal=egui::Modal::new(egui::Id::new("statistics-workshop")).area(egui::Modal::default_area(egui::Id::new("statistics-workshop")).anchor(egui::Align2::CENTER_TOP,egui::vec2(0.,60.))).backdrop_color(Color32::from_rgba_unmultiplied(20,40,70,12)).frame(egui::Frame::new().fill(Color32::WHITE).corner_radius(16.).inner_margin(18.)).show(ctx,|ui|{ui.set_width((ctx.content_rect().width()-90.).clamp(250.,550.));ui.horizontal(|ui|{let r=ui.allocate_space(egui::vec2(28.,28.)).1;glyph::paint(ui,"graph",r);ui.heading("Statistiques · ma série");});ui.label("Sépare les valeurs par ; · utilise la virgule pour les décimaux.");ui.add(egui::TextEdit::multiline(series).char_limit(10000).desired_width(ui.available_width()).desired_rows(3));let values=series.split(';').map(|s|s.trim().replace(',',".").parse::<f64>()).collect::<Result<Vec<_>,_>>();let result=values.ok().and_then(|v|gandalfabet::statistics::summarize(&v).ok());if let Some(s)=result{let text=format!("Série : {}\nEffectif : {}\nMoyenne : {:.4}\nMédiane : {:.4}\nÉtendue : {:.4}",series,s.count,s.mean,s.median,s.range).replace('.',",");for line in text.lines().skip(1){ui.label(line);}ui.label("Chaque valeur compte une fois · résultats arrondis à quatre décimales.");if ribbon::primary(ui,"Insérer le bilan",true).clicked(){self.command("text.insert",json!({"text":text}));close=true;}}else{ui.colored_label(Color32::DARK_RED,"Vérifie ta série de nombres.");}if ribbon::control(ui,"edu-cancel","Fermer","Fermer sans insérer",false).clicked(){close=true;}});
+        let modal=egui::Modal::new(egui::Id::new("statistics-workshop")).area(egui::Modal::default_area(egui::Id::new("statistics-workshop")).anchor(egui::Align2::CENTER_TOP,egui::vec2(0.,60.))).backdrop_color(Color32::from_rgba_unmultiplied(20,40,70,12)).frame(super::dialog_frame().corner_radius(16.).inner_margin(18.)).show(ctx,|ui|{ui.set_width((ctx.content_rect().width()-90.).clamp(250.,550.));ui.horizontal(|ui|{let r=ui.allocate_space(egui::vec2(28.,28.)).1;glyph::paint(ui,"graph",r);ui.heading("Statistiques · ma série");});ui.label("Sépare les valeurs par ; · utilise la virgule pour les décimaux.");ui.add(egui::TextEdit::multiline(series).char_limit(10000).desired_width(ui.available_width()).desired_rows(3));let values=series.split(';').map(|s|s.trim().replace(',',".").parse::<f64>()).collect::<Result<Vec<_>,_>>();let result=values.ok().and_then(|v|gandalfabet::statistics::summarize(&v).ok());if let Some(s)=result{let text=format!("Série : {}\nEffectif : {}\nMoyenne : {:.4}\nMédiane : {:.4}\nÉtendue : {:.4}",series,s.count,s.mean,s.median,s.range).replace('.',",");for line in text.lines().skip(1){ui.label(line);}ui.label("Chaque valeur compte une fois · résultats arrondis à quatre décimales.");if ribbon::primary(ui,"Insérer le bilan",true).clicked(){self.command("text.insert",json!({"text":text}));close=true;}}else{ui.colored_label(Color32::DARK_RED,"Vérifie ta série de nombres.");}if ribbon::control(ui,"edu-cancel","Fermer","Fermer sans insérer",false).clicked(){close=true;}});
         close || modal.should_close()
     }
 }

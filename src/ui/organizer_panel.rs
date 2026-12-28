@@ -19,7 +19,7 @@ impl App {
         let desktop = gandalfabet::organizer_space::desktop();
         let modal=egui::Modal::new(egui::Id::new("organizer-setup"))
             .backdrop_color(Color32::from_rgba_unmultiplied(30,49,73,12))
-            .frame(egui::Frame::new().fill(Color32::WHITE).corner_radius(18.).inner_margin(20.)).show(ctx,|ui|{
+            .frame(super::dialog_frame().corner_radius(18.).inner_margin(20.)).show(ctx,|ui|{
                 ui.set_width((ctx.content_rect().width()-80.).clamp(280.,540.));
                 ui.horizontal(|ui|{ui.label(RichText::new("Enregistrer dans mon classeur").size(22.).strong());ui.with_layout(egui::Layout::right_to_left(egui::Align::Center),|ui|{close=ribbon::control(ui,"close","","Fermer",false).clicked();});});
                 ui.label(RichText::new("Chaque matière retrouve ses leçons, exercices et évaluations.").size(12.).color(ribbon::MUTED));

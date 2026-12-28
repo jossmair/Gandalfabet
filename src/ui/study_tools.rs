@@ -47,7 +47,7 @@ impl App {
         let mut close = false;
         let mut refresh = false;
         let mut copy = false;
-        let modal=egui::Modal::new(egui::Id::new("study-course")).backdrop_color(Color32::from_rgba_unmultiplied(30,49,73,12)).frame(egui::Frame::new().fill(Color32::WHITE).corner_radius(16.).inner_margin(20.)).show(ctx,|ui|{
+        let modal=egui::Modal::new(egui::Id::new("study-course")).backdrop_color(Color32::from_rgba_unmultiplied(30,49,73,12)).frame(super::dialog_frame().corner_radius(16.).inner_margin(20.)).show(ctx,|ui|{
    ui.set_width((ctx.content_rect().width()-80.).clamp(260.,600.));
    ui.horizontal(|ui|{let badge=ui.allocate_space(egui::vec2(34.,34.)).1;glyph::paint(ui,"edu-cards",badge);ui.label(RichText::new("Réviser mon cours").size(20.).strong());ui.with_layout(egui::Layout::right_to_left(egui::Align::Center),|ui|{close=ribbon::control(ui,"close","","Fermer",false).clicked();});});
    ui.horizontal(|ui|{ui.selectable_value(&mut d.cloze,false,"Cartes mémoire");let r=ui.selectable_value(&mut d.cloze,true,"Texte à trous");ctx.data_mut(|v|v.insert_temp(egui::Id::new("study-cloze-tab"),r.rect));});

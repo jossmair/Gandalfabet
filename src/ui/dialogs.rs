@@ -195,8 +195,7 @@ impl App {
         };
         let response = egui::Modal::new(egui::Id::new("ecr-dialog"))
             .backdrop_color(Color32::from_rgba_unmultiplied(30,49,73,12))
-            .frame(egui::Frame::new().fill(Color32::WHITE).corner_radius(16.)
-                .stroke(egui::Stroke::new(0.8,Color32::from_rgb(227,232,240))).inner_margin(20.))
+            .frame(super::dialog_frame().corner_radius(16.).inner_margin(20.))
             .show(ctx,|ui|{
             ui.set_width((ctx.content_rect().width()-88.).clamp(260.,if matches!(dialog,Dialog::Colors){300.}else{470.}));
             ui.spacing_mut().item_spacing=egui::vec2(10.,12.);
@@ -365,9 +364,7 @@ impl App {
         let response = egui::Modal::new(egui::Id::new("unsaved"))
             .backdrop_color(Color32::from_rgba_unmultiplied(30, 49, 73, 6))
             .frame(
-                egui::Frame::new()
-                    .fill(Color32::WHITE)
-                    .stroke(egui::Stroke::new(1., Color32::from_rgb(224, 231, 241)))
+                super::dialog_frame()
                     .corner_radius(16.)
                     .inner_margin(22.)
                     .shadow(egui::epaint::Shadow {

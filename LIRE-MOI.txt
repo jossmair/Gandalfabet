@@ -2,7 +2,7 @@ GANDALFABET — LA MAGIE DES MOTS
 Traitement de texte scolaire autonome pour Windows 10 et 11 (x64).
 
 INSTALLATION
-Ouvrez Gandalfabet-0.39.3-Setup.exe puis Gandalfabet dans le menu Démarrer.
+Ouvrez Gandalfabet-0.39.4-Setup.exe puis Gandalfabet dans le menu Démarrer.
 Les préférences et la récupération sont conservées dans %LOCALAPPDATA%\Gandalfabet.
 
 VERSION PORTABLE

@@ -20,8 +20,7 @@ impl App {
             let modal = egui::Modal::new(egui::Id::new("library-preview"))
                 .backdrop_color(Color32::from_rgba_unmultiplied(30, 49, 73, 12))
                 .frame(
-                    egui::Frame::new()
-                        .fill(Color32::WHITE)
+                    super::dialog_frame()
                         .corner_radius(16.)
                         .inner_margin(18.),
                 )
@@ -107,8 +106,7 @@ impl App {
         let response = egui::Modal::new(egui::Id::new("school-library"))
             .backdrop_color(Color32::from_rgba_unmultiplied(30, 49, 73, 12))
             .frame(
-                egui::Frame::new()
-                    .fill(Color32::WHITE)
+                super::dialog_frame()
                     .corner_radius(16.)
                     .inner_margin(20.),
             )

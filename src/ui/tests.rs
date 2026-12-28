@@ -2496,3 +2496,21 @@ fn browsing_subjects_uses_the_right_library_without_reclassifying() {
     }
     assert_eq!(a.word.session.doc,before);
 }
+
+
+#[test]
+fn violet_popup_frames_are_consistent() {
+    let (mut a, ctx) = app();
+    let expected = Color32::from_rgb(116, 75, 169);
+    assert_eq!(super::popup_stroke().color, expected);
+    assert_eq!(super::popup_stroke().width, 1.);
+    assert_eq!(super::dialog_frame().stroke.color, expected);
+    assert_eq!(super::dialog_frame().fill, Color32::WHITE);
+    let before = a.word.session.doc.clone();
+    a.dialog = Some(dialogs::Dialog::Header(a.school.clone()));
+    for _ in 0..4 { frame(&mut a, &ctx, vec![], [800.,580.]); }
+    assert_eq!(ctx.style_of(egui::Theme::Light).visuals.window_stroke.color, expected);
+    assert!(a.word.session.doc == before);
+    frame(&mut a, &ctx, vec![key(Key::Escape, Modifiers::default())], [800.,580.]);
+    assert!(a.word.session.doc == before);
+}

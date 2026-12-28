@@ -91,9 +91,7 @@ impl App {
             .area(egui::Modal::default_area(egui::Id::new("ecr-design-dialog")).anchor(egui::Align2::CENTER_TOP,egui::vec2(0.,60.)))
             .backdrop_color(Color32::from_rgba_unmultiplied(30, 49, 73, 12))
             .frame(
-                egui::Frame::new()
-                    .fill(Color32::WHITE)
-                    .stroke(egui::Stroke::new(0.8, Color32::from_rgb(227, 232, 240)))
+                super::dialog_frame()
                     .corner_radius(16.)
                     .inner_margin(20.),
             )

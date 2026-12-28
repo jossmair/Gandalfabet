@@ -47,7 +47,7 @@ Copy-Item -LiteralPath "$proof/verify/verification.json" -Destination "$OutDir/v
 Copy-Item -LiteralPath "$proof/verify-dys/verification.json" -Destination "$OutDir/verification-dys.json"
 $make = Get-ChildItem 'C:/Program Files (x86)/Windows Kits/10/bin' -Recurse -Filter makeappx.exe -File | Where-Object { $_.Directory.Name -eq 'x64' } | Sort-Object FullName -Descending | Select-Object -First 1
 if (!$make) { throw 'Windows MakeAppx x64 missing.' }
-$msix = Join-Path $OutDir 'Gandalfabet-0.39.3.0-store-candidate.msix'
+$msix = Join-Path $OutDir 'Gandalfabet-0.39.4.0-store-candidate.msix'
 & $make.FullName pack /d $stage /p $msix /o
 if ($LASTEXITCODE) { throw 'MakeAppx failed' }
 python "$root/scripts/verify_store_package.py" $msix

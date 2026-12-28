@@ -51,8 +51,7 @@ impl App {
             .area(egui::Modal::default_area(egui::Id::new("geometry-dialog")).anchor(egui::Align2::CENTER_TOP,egui::vec2(0.,((ctx.content_rect().height()-830.)/2.).max(12.))))
             .backdrop_color(Color32::from_rgba_unmultiplied(30, 49, 73, 12))
             .frame(
-                egui::Frame::new()
-                    .fill(Color32::WHITE)
+                super::dialog_frame()
                     .corner_radius(18.)
                     .inner_margin(20.),
             )

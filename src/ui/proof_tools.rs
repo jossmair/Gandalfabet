@@ -131,7 +131,7 @@ impl App {
         let (mut close, mut refresh, mut ignore, mut add, mut undo) =
             (false, false, false, false, false);
         let mut chosen = None;
-        let response=egui::Modal::new(egui::Id::new("school-proofreader")).backdrop_color(Color32::from_rgba_unmultiplied(30,49,73,12)).frame(egui::Frame::new().fill(Color32::WHITE).corner_radius(16.).inner_margin(20.)).show(ctx,|ui|{
+        let response=egui::Modal::new(egui::Id::new("school-proofreader")).backdrop_color(Color32::from_rgba_unmultiplied(30,49,73,12)).frame(super::dialog_frame().corner_radius(16.).inner_margin(20.)).show(ctx,|ui|{
    ui.set_width((ctx.content_rect().width()-80.).clamp(280.,650.));
    ui.horizontal(|ui|{let badge=ui.allocate_space(egui::vec2(34.,34.)).1;ui.painter().rect_filled(badge,10.,Color32::from_rgb(237,243,255));glyph::paint(ui,"edu-spelling",badge.shrink(6.));ui.label(RichText::new("Orthographe et mots").size(20.).strong());ui.with_layout(egui::Layout::right_to_left(egui::Align::Center),|ui|{close=ribbon::control(ui,"close","","Fermer",false).clicked();});});
    ui.horizontal_wrapped(|ui|{ui.label(RichText::new("Français · hors ligne").color(ribbon::MUTED));if ui.selectable_label(self.proof.enabled,if self.proof.enabled{"✓ Prédiction activée"}else{"Prédiction désactivée"}).on_hover_text("Afficher les propositions pendant l’écriture").clicked(){self.proof.enabled=!self.proof.enabled;self.prefs.prediction=self.proof.enabled;self.remember();}});

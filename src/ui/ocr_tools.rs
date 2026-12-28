@@ -85,7 +85,7 @@ impl App{
  pub(super) fn ocr_dialog(&mut self,ctx:&egui::Context,draft:&mut Draft)->bool{
   draft.poll();let mut close=false;let mut insert=false;let mut recognize=false;
   if std::env::var("GANDALFABET_QA_DIALOG").as_deref()==Ok("ocr-result")&&!draft.busy&&draft.preview.is_some()&&draft.text.is_empty()&&draft.error.is_empty(){draft.start(ctx);}
-  let response=egui::Modal::new(egui::Id::new("ocr-image-dialog")).backdrop_color(Color32::from_rgba_unmultiplied(30,49,73,12)).frame(egui::Frame::new().fill(Color32::WHITE).corner_radius(16.).inner_margin(18.)).show(ctx,|ui|{
+  let response=egui::Modal::new(egui::Id::new("ocr-image-dialog")).backdrop_color(Color32::from_rgba_unmultiplied(30,49,73,12)).frame(super::dialog_frame().corner_radius(16.).inner_margin(18.)).show(ctx,|ui|{
     ui.set_width((ctx.content_rect().width()-80.).clamp(260.,940.));
     ui.horizontal(|ui|{ui.label(RichText::new("Reconnaître le texte").size(19.).strong());ui.with_layout(egui::Layout::right_to_left(egui::Align::Center),|ui|{close=ribbon::control(ui,"close","","Fermer",false).clicked();});});
     ui.label(RichText::new("Glisse sur l’image pour choisir une zone. Les cadres bleus montrent le texte reconnu.").size(12.).color(ribbon::MUTED));

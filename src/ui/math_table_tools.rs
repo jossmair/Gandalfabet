@@ -162,7 +162,7 @@ impl App {
             Model::Proportion(_) => "Tableau de proportionnalité",
             Model::Conversion(_) => "Tableau de conversion",
         };
-        let response=egui::Modal::new(egui::Id::new("math-table-dialog")).area(egui::Modal::default_area(egui::Id::new("math-table-dialog")).anchor(egui::Align2::CENTER_TOP,egui::vec2(0.,60.))).backdrop_color(Color32::from_rgba_unmultiplied(30,49,73,12)).frame(egui::Frame::new().fill(Color32::WHITE).corner_radius(16.).inner_margin(20.)).show(ctx,|ui|{
+        let response=egui::Modal::new(egui::Id::new("math-table-dialog")).area(egui::Modal::default_area(egui::Id::new("math-table-dialog")).anchor(egui::Align2::CENTER_TOP,egui::vec2(0.,60.))).backdrop_color(Color32::from_rgba_unmultiplied(30,49,73,12)).frame(super::dialog_frame().corner_radius(16.).inner_margin(20.)).show(ctx,|ui|{
             ui.set_width((ctx.content_rect().width()-80.).clamp(260.,if matches!(model,Model::Conversion(_)){560.}else{640.}));
             ui.horizontal(|ui|{let badge=ui.allocate_space(egui::vec2(34.,34.)).1;ui.painter().rect_filled(badge,10.,Color32::from_rgb(237,243,255));glyph::paint(ui,if matches!(model,Model::Conversion(_)){"edu-ruler"}else{"table"},badge.shrink(7.));ui.label(RichText::new(title).size(19.).strong());ui.with_layout(egui::Layout::right_to_left(egui::Align::Center),|ui|{close=ribbon::control(ui,"close","","Fermer",false).clicked();});});
             let scroll=egui::ScrollArea::vertical().id_salt("math-table-fields").max_height((ctx.content_rect().height()-270.).max(90.)).show(ui,|ui|{

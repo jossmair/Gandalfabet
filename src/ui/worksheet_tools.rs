@@ -24,7 +24,7 @@ impl App {
         let may_change=ctx.data(|d|d.get_temp::<u64>(action_key))!=Some(frame);
         let mut button_edit=false;
 
-        let response=egui::Modal::new(egui::Id::new("college-sheet")).backdrop_color(Color32::from_rgba_unmultiplied(30,49,73,12)).frame(egui::Frame::new().fill(Color32::WHITE).corner_radius(18.).inner_margin(20.)).show(ctx,|ui|{
+        let response=egui::Modal::new(egui::Id::new("college-sheet")).backdrop_color(Color32::from_rgba_unmultiplied(30,49,73,12)).frame(super::dialog_frame().corner_radius(18.).inner_margin(20.)).show(ctx,|ui|{
    ui.set_width((ctx.content_rect().width()-80.).clamp(260.,660.));
    ui.horizontal(|ui|{let badge=ui.allocate_space(egui::vec2(40.,40.)).1;ui.painter().rect_filled(badge,12.,Color32::from_rgb(236,243,255));glyph::paint(ui,tool.icon,badge.shrink(8.));ui.vertical(|ui|{ui.label(RichText::new("Ma fiche, à ma façon").size(22.).strong());ui.label(RichText::new(tool.help).size(12.).color(ribbon::MUTED));});ui.with_layout(egui::Layout::right_to_left(egui::Align::Center),|ui|{close=ribbon::control(ui,"close","","Fermer",false).clicked();});});
    egui::ScrollArea::vertical().id_salt("worksheet-fields").auto_shrink([false,false]).max_height((ctx.content_rect().height()-230.).max(100.)).show(ui,|ui|{
