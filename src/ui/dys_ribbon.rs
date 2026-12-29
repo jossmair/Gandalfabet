@@ -218,11 +218,6 @@ impl App {
                         self.dys.toolbar = false;
                     }
                 });
-                let quick = ui.add_sized([82.,36.], egui::Button::new(
-                    RichText::new("Calcul posé").size(12.).strong().color(Color32::WHITE))
-                    .fill(Color32::from_rgb(89,53,146)).corner_radius(9.))
-                    .on_hover_text("Poser une addition, une soustraction, une multiplication ou une division");
-                if quick.clicked() { action = Some(14); }
                 let scroll_key = egui::Id::new("dys-quick-scroll-position");
                 let mut offset = ctx.data(|d| d.get_temp::<f32>(scroll_key)).unwrap_or_default();
                 if ui.add_sized([82.,24.],egui::Button::new("▲")).on_hover_text("Aides précédentes").clicked() {
@@ -284,7 +279,6 @@ impl App {
                     );
                 }
                 12 => self.open_dys(),
-                14 => self.subject_action(30, &ctx),
                 _ => {
                     let mut s = if active {
                         settings

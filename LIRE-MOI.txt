@@ -2,13 +2,25 @@ GANDALFABET — LA MAGIE DES MOTS
 Traitement de texte scolaire autonome pour Windows 10 et 11 (x64).
 
 INSTALLATION
-Ouvrez Gandalfabet-0.39.4-Setup.exe puis Gandalfabet dans le menu Démarrer.
+Ouvrez Gandalfabet-0.39.5-Setup.exe puis Gandalfabet dans le menu Démarrer.
 Les préférences et la récupération sont conservées dans %LOCALAPPDATA%\Gandalfabet.
 
 VERSION PORTABLE
 Extrayez le ZIP complet dans un dossier accessible en écriture et ouvrez
 Gandalfabet.exe. Les préférences et brouillons sont dans le sous-dossier data.
 Gardez le dossier portable avec ses fichiers et sous-dossiers.
+
+MISES À JOUR
+Dans le menu …, ouvrez Mises à jour. La vérification quotidienne au démarrage
+est facultative et désactivée par défaut. Elle contacte GitHub sans envoyer
+vos documents. Vous pouvez aussi vérifier manuellement à tout moment.
+Après téléchargement, Gandalfabet vérifie la taille et l’empreinte SHA-256
+publiées par GitHub. Enregistrez chaque onglet avant de confirmer l’installation.
+La version portable crée un dossier voisin, copie data et le catalogue et laisse
+le dossier d’origine intact. Utilisez ensuite le nouvel exécutable. Les autres
+fichiers personnels restent dans leur dossier d’origine. Conservez l’ancienne
+version si vous souhaitez revenir en arrière.
+Les applications du Microsoft Store se mettent à jour depuis le Store.
 
 DOCUMENTS
 Ouvrez vos anciens fichiers .ecr et .odt avec le bouton Ouvrir. Vos nouveaux

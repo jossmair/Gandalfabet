@@ -130,7 +130,17 @@ impl App {
                                 if action(ui,"pdf","","Exporter en PDF",!self.busy).clicked(){self.dialog=Some(dialogs::Dialog::PdfExport{aids:self.prefs.pdf_aids});}
                                 if !simple && action(ui,"print","","Imprimer · Ctrl+P",!self.busy).clicked(){self.print_dialog(&ctx);}
                                 if !simple && control(ui,"focus","","Concentration · F11",false).clicked(){self.focus=true;}
-                                if !simple { ui.menu_button("…",|ui|self.more_menu(ui,&ctx)); }
+                                let menu = ui.menu_button("…", |ui| {
+                                    if ui.button("Mises à jour…").clicked() {
+                                        self.dialog = Some(dialogs::Dialog::Updates);
+                                        ui.close();
+                                    }
+                                    if !simple { ui.separator(); self.more_menu(ui,&ctx); }
+                                });
+                                if self.updates.notice() {
+                                    ui.painter().circle_filled(menu.response.rect.right_top(), 4., Color32::from_rgb(116,75,169));
+                                    menu.response.on_hover_text("Mise à jour disponible");
+                                }
                             });
                         },
                     );
@@ -1248,7 +1258,7 @@ pub(super) fn primary(ui:&mut egui::Ui,label:&str,enabled:bool)->egui::Response{
  let r=ui.add_enabled(enabled,egui::Button::new(egui::RichText::new(format!("      {label}")).color(Color32::WHITE)).fill(if enabled{BLUE}else{Color32::from_rgb(163,180,210)}).corner_radius(10.).min_size(egui::vec2(42.,36.)));
  let badge=egui::Rect::from_center_size(egui::pos2(r.rect.left()+18.,r.rect.center().y),egui::vec2(23.,23.));
  ui.ctx().data_mut(|d|d.insert_temp(egui::Id::new(("primary-action",label)),r.rect));
- let icon=if label.starts_with("Appliquer")||label=="Terminer"{"edu-confirm"}else if label.starts_with("Exporter"){"edu-export-confirm"}else if label.starts_with("Imprimer"){"edu-print-confirm"}else if label.starts_with("Remplacer")||label.starts_with("Enregistrer"){"edu-save-confirm"}else{"edu-insert-confirm"};glyph::paint(ui,icon,badge);
+ let icon=if label=="Rechercher une mise à jour"{"edu-confirm"}else if label.starts_with("Télécharger"){"edu-save-confirm"}else if label.starts_with("Fermer et lancer")||label.starts_with("Copier les données"){"edu-confirm"}else if label.starts_with("Appliquer")||label=="Terminer"{"edu-confirm"}else if label.starts_with("Exporter"){"edu-export-confirm"}else if label.starts_with("Imprimer"){"edu-print-confirm"}else if label.starts_with("Remplacer")||label.starts_with("Enregistrer"){"edu-save-confirm"}else{"edu-insert-confirm"};glyph::paint(ui,icon,badge);
  r.widget_info(||egui::WidgetInfo::labeled(egui::WidgetType::Button,enabled,label));glyph::focus(ui,&r);r.on_hover_cursor(egui::CursorIcon::PointingHand).on_hover_text(label)
 }
 

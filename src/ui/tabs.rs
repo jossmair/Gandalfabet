@@ -310,11 +310,6 @@ impl App {
             )
             .show(root, |ui| {
                 ui.horizontal(|ui| {
-                    if !self.recoveries.is_empty() && ribbon::control(
-                        ui, "open", "Brouillons récupérables", "Voir les copies enregistrées automatiquement", false,
-                    ).clicked() {
-                        self.dialog = Some(dialogs::Dialog::Recovery);
-                    }
                     egui::ScrollArea::horizontal()
                         .id_salt("document-tab-scroll")
                         .auto_shrink([true, true])

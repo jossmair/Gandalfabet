@@ -34,6 +34,7 @@ pub(super) enum Dialog {
     Accessibility,
     Dys(super::dys_tools::Draft),
     Search,
+    Updates,
     Help,
     Recovery,
     Table {
@@ -80,6 +81,10 @@ impl App {
         let Some(mut dialog) = self.dialog.take() else {
             return;
         };
+        if matches!(dialog, Dialog::Updates) {
+            if !self.update_window(ctx) { self.dialog = Some(dialog); }
+            return;
+        }
         if let Dialog::Statistics(series)=&mut dialog{if !self.statistics_workshop(ctx,series){self.dialog=Some(dialog);}return;}
         if let Dialog::SchoolFigure(model)=&mut dialog{if !self.school_workshop(ctx,model){self.dialog=Some(dialog);}return;}
         if let Dialog::Proof(draft)=&mut dialog{if !self.proof_dialog(ctx,draft){self.dialog=Some(dialog);}return;}
@@ -183,6 +188,7 @@ impl App {
             Dialog::Statistics(_)=>"Statistiques",
             Dialog::SchoolFigure(m)=>m.kind.title(),
             Dialog::Diagram(_) => "Carte mentale",
+            Dialog::Updates => "Mises à jour",
             Dialog::Help => "Gandalfabet · mode d’emploi",
             Dialog::Recovery => "Reprendre un cours",
             Dialog::Table { .. } => "Insérer un tableau",
@@ -334,11 +340,12 @@ impl App {
                             });
                     }
                 },
+                Dialog::Updates=>{},
                 Dialog::Help=>{
                     ui.label(format!("{} · v{}", gandalfabet::APP_TITLE, env!("CARGO_PKG_VERSION")));ui.label("1. Choisissez une matière ou Page blanche.\n2. Le bouton Bandeau permet de compléter le chapitre et la date.\n3. Cliquez sur la feuille pour écrire. Normal ou la gomme retire la mise en forme d’un titre.\n4. Outils affiche les outils de matière.\n5. Enregistrez en ODT ; exportez une copie en PDF ou DOCX.");
                     ui.label("Ctrl+S enregistrer · Ctrl+Z annuler · Ctrl+Y rétablir\nCtrl+F rechercher · Ctrl+P imprimer · F11 concentration\nTab navigue dans les contrôles et les cellules.");
                     ui.label("Organisator est facultatif. L’OCR français utilise la langue installée dans Windows. La récupération automatique protège un brouillon toutes les 10 secondes après une modification.");
-                    ui.label("Moteur : Wordcraft 0.9.0 (MIT / Apache-2.0). Polices libres : Cursive et OpenDyslexic. Pas de télémétrie ni de connexion à l’exécution.");
+                    ui.label("Moteur : Wordcraft 0.9.0 (MIT / Apache-2.0). Polices libres : Cursive et OpenDyslexic. Sans télémétrie. La recherche facultative de mises à jour contacte GitHub.");
                     if ribbon::control(ui,"open","","Reprendre un brouillon automatique",false).clicked(){done=true;self.dialog=Some(Dialog::Recovery);}
                 }
             }

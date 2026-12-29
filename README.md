@@ -9,14 +9,31 @@ et des aides à la lecture et à l’écriture.
 
 ## Téléchargements Windows
 
-- [Installateur Windows x64](https://github.com/jossmair/Gandalfabet/releases/download/v0.39.4/Gandalfabet-0.39.4-Setup.exe)
-- [ZIP portable x64](https://github.com/jossmair/Gandalfabet/releases/download/v0.39.4/Gandalfabet-0.39.4-portable-windows-x64.zip)
-- [Empreintes SHA-256](https://github.com/jossmair/Gandalfabet/releases/download/v0.39.4/SHA256SUMS-0.39.4.txt)
+- [Installateur Windows x64](https://github.com/jossmair/Gandalfabet/releases/download/v0.39.5/Gandalfabet-0.39.5-Setup.exe)
+- [ZIP portable x64](https://github.com/jossmair/Gandalfabet/releases/download/v0.39.5/Gandalfabet-0.39.5-portable-windows-x64.zip)
+- [Empreintes SHA-256](https://github.com/jossmair/Gandalfabet/releases/download/v0.39.5/SHA256SUMS-0.39.5.txt)
 - [Fiche et captures](https://jossmair.github.io/salle-des-boss/logiciels/gandalfabet/)
 
 Pour la version portable, extrayez le ZIP complet et lancez `Gandalfabet.exe`.
 Les réglages et brouillons restent dans le sous-dossier `data`. Avec l’installateur,
 ils sont conservés dans `%LOCALAPPDATA%\Gandalfabet`. Voir [LIRE-MOI.txt](LIRE-MOI.txt).
+
+## Mises à jour à partir de la version 0.39.5
+
+Ouvrez **… → Mises à jour**. La vérification au démarrage est facultative.
+Le téléchargement et le lancement demandent deux confirmations distinctes.
+Le logiciel utilise le client HTTPS de Windows et contrôle la taille et
+l’empreinte SHA-256 communiquées par GitHub. Ces contrôles ne constituent
+pas une signature indépendante de l’éditeur.
+
+Pour publier une version compatible, utilisez une publication stable GitHub
+marquée comme dernière version avec une étiquette `vX.Y.Z`. Joignez
+`Gandalfabet-X.Y.Z-Setup.exe` et `Gandalfabet-X.Y.Z-portable-windows-x64.zip`
+produits par `scripts/package_release.py`. Le dossier racine du ZIP est
+`Gandalfabet/`. Chaque fichier doit avoir une empreinte SHA-256 dans les
+métadonnées GitHub. Le programme ignore les versions égales ou antérieures.
+Pour vérifier les métadonnées des deux éditions sans les installer, lancez
+`cargo test --locked --bin gandalfabet live_check_both_windows_editions -- --ignored`.
 
 ## Compiler et empaqueter
 

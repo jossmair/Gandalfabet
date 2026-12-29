@@ -21,6 +21,7 @@ mod dys_ribbon;
 mod dys_tools;
 
 mod dialogs;
+mod updates;
 
 mod hourglass;
 
@@ -161,6 +162,7 @@ pub struct App {
 
     tools: bool,
 
+    updates: updates::Updater,
     dialog: Option<dialogs::Dialog>,
 
     pending: Option<Action>,
@@ -280,6 +282,7 @@ impl App {
 
             tools: false,
 
+            updates: Default::default(),
             dialog: None,
 
             pending: None,
@@ -793,7 +796,7 @@ impl App {
         if !self.closing && ctx.input(|i| i.viewport().close_requested()) {
             ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
 
-            self.request(Action::Close, ctx);
+            if !self.updates.starting() { self.request(Action::Close, ctx); }
         }
 
         self.sync_routing();
@@ -808,6 +811,7 @@ impl eframe::App for App {
     fn ui(&mut self, root: &mut egui::Ui, _frame: &mut eframe::Frame) {
         let ctx = &root.ctx().clone();
 
+        self.poll_updates(ctx);
         self.show(root);
 
         if self.busy {
@@ -847,6 +851,7 @@ impl eframe::App for App {
             }
 
             match std::env::var("GANDALFABET_QA_DIALOG").as_deref() {
+                Ok("updates") => self.dialog=Some(dialogs::Dialog::Updates),
                 Ok("recovery") => self.dialog = Some(dialogs::Dialog::Recovery),
                 Ok("ribbon-page")=>self.ribbon_tab=2,
                 Ok("ribbon-insert")=>self.ribbon_tab=1,
